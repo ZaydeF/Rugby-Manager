@@ -97,7 +97,7 @@
 .d-class{display:grid;grid-template-columns:minmax(300px,1.25fr) 1.2fr 1fr;align-items:start;gap:16px;margin-top:12px}
 .d-class article,.d-class aside{padding:14px;background:#0d1827;border-top:2px solid #39506c}
 .d-class aside{border-color:#74ead1}
-.d-candidate{width:100%;display:grid;grid-template-columns:26px 1fr auto;text-align:left;align-items:center;padding:9px;font-weight:600;border-bottom:1px solid var(--border-subtle)}
+.d-candidate{width:100%;display:grid;grid-template-columns:36px 1fr auto;text-align:left;align-items:center;padding:9px;font-weight:600;border-bottom:1px solid var(--border-subtle)}
 .d-candidate:hover{background:#1d3147}.d-candidate[aria-pressed=true]{box-shadow:inset 3px 0 #74ead1;background:#204052}
 .d-candidate>b{color:#74ead1}.d-candidate small,.d-pick strong{display:block;font-weight:500}
 .d-pick{padding:10px 0;border-bottom:1px solid var(--border-subtle)}.d-pick strong{font-size:15px}
@@ -105,3 +105,15 @@
 .d-reps progress{width:100%;height:7px;accent-color:#74ead1}
 @media(max-width:1110px){.d-class{grid-template-columns:1fr 1fr}.d-class aside{grid-column:1/-1}}
 @media(max-width:760px){.d-class{display:block}}
+
+svg.academy-face{display:block;width:32px;flex-shrink:0;border-radius:4px}
+.profile-avatar svg.academy-face{width:100%}
+.d-class article svg.academy-face{float:right;width:70px;margin:0 0 8px 10px}
+.d-class .d-candidate{gap:8px;padding:6px 9px}
+.d-combine .academy-link{display:inline-flex;align-items:center;gap:10px}
+.world-profile .profile-name h1{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .world-profile .profile-masthead{flex-wrap:wrap}
+ .world-profile .profile-name{min-width:60%}
+ .world-profile .profile-assessment{display:grid;grid-template-columns:auto auto;gap:5px 16px}
+}

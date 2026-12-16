@@ -1,3 +1,4 @@
+import {Headshot} from './headshot';
 import {useState} from 'react';
 import type {Season} from '@/lib/sim/types';
 import {worldPlayers,ledger,catalog,registration} from '@/lib/world/catalog';
@@ -23,15 +24,15 @@ export function Combine({s,mutate,open,go}:{s:Season;mutate:(f:(n:Season)=>void)
   return [{player,senior,youth,tries}];
  }).sort((a,b)=>b.senior-a.senior||b.youth-a.youth);
  return <section className="panel d-combine">
- <header className="section-heading"><div><span className="eyebrow">ACADEMY   /   FICTIONAL PROSPECTS</span><h2>Scholarship class of {year}</h2></div>
+ <header className="section-heading"><div><span className="eyebrow">ACADEMY   /   PLAYER INTAKE</span><h2>Scholarship class of {year}</h2></div>
  <select aria-label="Intake year" value={year} onChange={e=>setYear(+e.target.value)}>{[s.year,...(w.classes??[]).filter(b=>b.year!==s.year&&b.picks.length).map(b=>b.year).reverse()].map(x=><option key={x}>{x}</option>)}</select></header>
  {prior?.picks.length?<><p>Follow both your signings and the six you passed on. Minutes and tries cover {w.primary} and its development competition since intake.</p>
  <div className="world-table-wrap"><table className="world-table"><thead><tr>{['Player','Position','Signed by','Current club','U21 min','Senior min','Senior tries'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>
- {archive.map(({player:q,senior,youth,tries})=><tr key={q.id}><td><button onClick={()=>open(q.id)}>{q.name}</button>{prior.picks.includes(q.id)&&<small className="d-positive">{prior.focus===q.id?'Lead scholarship':'Your pick'}</small>}</td><td>{positionLabel(q.position)}</td><td>{club(prior.clubs[q.id])}</td><td>{club(registration(s,q.id,w.primary)?.teamId)}</td><td>{Math.round(youth)}</td><td>{Math.round(senior)}</td><td>{tries}</td></tr>)}
+ {archive.map(({player:q,senior,youth,tries})=><tr key={q.id}><td><button className="academy-link" onClick={()=>open(q.id)}><Headshot seed={s.seed} id={q.id}/>{q.name}</button>{prior.picks.includes(q.id)&&<small className="d-positive">{prior.focus===q.id?'Lead scholarship':'Your pick'}</small>}</td><td>{positionLabel(q.position)}</td><td>{club(prior.clubs[q.id])}</td><td>{club(registration(s,q.id,w.primary)?.teamId)}</td><td>{Math.round(youth)}</td><td>{Math.round(senior)}</td><td>{tries}</td></tr>)}
  </tbody></table></div><button className="primary" onClick={()=>go('Youth')}>Plan development minutes →</button></>:<>
  <div className="d-class-head"><strong>8 prospects</strong><strong>{3-visits} private {visits===2?'trial':'trials'} left</strong><strong>{choices.length} / 2 selected</strong><small>Closes at season rollover</small></div>
- <div className="d-class"><div>{rows.map((x,i)=><button key={x.player.id} className="d-candidate" aria-pressed={i===index} onClick={()=>setIndex(i)}><b>{choices.includes(x.player.id)?'✓':String(i+1).padStart(2,'0')}</b><span>{x.player.name}<small>{positionLabel(x.player.position)} · {x.player.age} · {x.player.nation}</small></span><div><StarRating value={x.estimate}/><small>{x.tested?'Assessed':'Early projection'}</small></div></button>)}</div>
- <article><span className="eyebrow">{positionLabel(p.position)}  /  {row.temperament}</span><h2>{p.name}</h2>
+ <div className="d-class"><div>{rows.map((x,i)=><button key={x.player.id} className="d-candidate" aria-pressed={i===index} onClick={()=>setIndex(i)}><Headshot seed={s.seed} id={x.player.id}/><span>{choices.includes(x.player.id)?'✓ ':''}{x.player.name}<small>{positionLabel(x.player.position)} · {x.player.age} · {x.player.nation}</small></span><div><StarRating value={x.estimate}/><small>{x.tested?'Assessed':'Early projection'}</small></div></button>)}</div>
+ <article><Headshot seed={s.seed} id={p.id}/><span className="eyebrow">{positionLabel(p.position)}  /  {row.temperament}</span><h2>{p.name}</h2>
  <p className="d-fit">{row.style} · {row.cover} senior players in this unit, {row.ending} out of contract by next year.</p>
  <p>{row.ready?'Could compete for senior minutes.':'Needs development minutes.'} Strongest signal: {row.strong.replaceAll('_',' ')}. {row.tested?'Work on '+row.weak.replaceAll('_',' ')+'.':'Use a private trial to investigate.'}</p>
  {row.tested?<><small>Successful repetitions · ten attempts per drill</small>{row.trials.map(t=><div className="d-reps" key={t.skill}><span>{positionLabel(t.skill)}</span><progress value={t.success} max={10}/><b>{t.success}/10</b></div>)}</>:<button className="secondary" disabled={!!s.activeMatch||visits>=3} onClick={()=>mutate(n=>visit(n,p.id))}>Run private trial</button>}

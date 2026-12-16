@@ -14,14 +14,14 @@ export function ClubMark({id,large=false}:{id:string;large?:boolean}){const t=ca
 const groups=[
  ['Office',['Home','Inbox','Schedule','Manager']],
  ['Rugby',['Squad','Selection','Tactics','Fitness','Coaching','Staff']],
- ['Future',['Recruitment','Development','Intake','Depth','Legacy']],
+ ['Future',['Recruitment','Development','Depth','Legacy']],
  ['Competition',['Table','Stats','Club','All Blacks']]
 ] as const;
 const routes:Record<string,[string,typeof Mail]>={
  Home:['Overview',LayoutDashboard],Inbox:['Inbox',Mail],Schedule:['Calendar',CalendarDays],Manager:['Manager',Shield],
  Squad:['Squad',Users],Selection:['Team sheet',ClipboardList],Tactics:['Tactics',Goal],Fitness:['Medical',HeartPulse],
  Coaching:['Training',Activity],Staff:['Staff',Users],Recruitment:['Recruitment',Globe],Development:['Academy',GitBranch],
- Intake:['Newgens',Goal],Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Standings',Trophy],Stats:['Statistics',Activity],
+ Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Standings',Trophy],Stats:['Statistics',Activity],
  Club:['Club',Building2],'All Blacks':['International',Globe]
 };
 export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
