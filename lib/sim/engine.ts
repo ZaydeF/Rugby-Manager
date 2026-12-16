@@ -1,3 +1,4 @@
+import {closingDecision} from './closing.ts';
 import {systemLaunch,systemSkill,handover} from './club-system.ts';
 import {COHESION_RULES} from './cohesion.ts';
 import {suitability} from './positions.ts';
@@ -123,10 +124,13 @@ function autoSubs(m:GameMatch,side:number){
   if(m.live?.side===side&&(out.injured||(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes)&&!m.live.acknowledged?.includes(out.id))continue;
   if(out.sentOff||out.cardUntil>m.minute||out.stats.minutes<15&&!out.injured)continue;
   const options=t.bench.map(id=>t.players[id]).filter(p=>!p.entered&&!p.injured&&!p.sentOff&&canCover(p,out)).sort((a,b)=>Number(b.position===out.position)-Number(a.position===out.position)||(b.overall-b.condition.fatigue*.3+Number(t.developmentIds?.includes(b.id))*(approach==='Development'?8:2))-(a.overall-a.condition.fatigue*.3+Number(t.developmentIds?.includes(a.id))*(approach==='Development'?8:2)));
-  const incoming=options[0];if(!incoming)continue;
+  const promised=t.autoManage&&m.minute>=54&&m.minute<61&&t.bench.length>2
+   ?options.find(p=>t.opportunities?.includes(p.id)&&p.position===(out.playingPosition??out.position)&&(t.minuteLimits?.[p.id]??80)>=20):undefined;
+  const incoming=promised??options[0];if(!incoming)continue;
   const development=t.developmentIds?.includes(incoming.id)&&(approach==='Development'||approach==='Balanced'&&Math.abs(margin)>=12)&&m.minute>=50;
   const front=['prop','hooker'].includes(out.position);
   const limited=(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes;
+  if(t.opportunities?.includes(out.id)&&out.stats.minutes<20&&!limited&&!out.injured)continue;
   const planned=t.autoManage&&(t.benchPlan==='Front-row refresh'&&front&&m.minute>=50||t.benchPlan==='Fresh backs'&&!front&&m.minute>=58&&out.condition.fatigue>18||t.benchPlan==='Prospect minutes'&&m.minute>=55&&margin>=12&&t.developmentIds?.includes(incoming.id)||t.benchPlan==='Protect the lead'&&margin>0&&m.minute>=60&&incoming.overall-out.condition.fatigue*.1>=out.overall-8||t.benchPlan==='Chase the match'&&margin<0&&m.minute>=55&&incoming.overall>=out.overall-5);
   if(!t.autoManage&&!limited&&!out.injured)continue;
   if(t.benchPlan==='Keep playmaker'&&out.id===t.tacticalKicker&&!out.injured&&!limited&&out.condition.fatigue<45)continue;
@@ -134,10 +138,10 @@ function autoSubs(m:GameMatch,side:number){
   const tactical=m.minute>=60&&margin<0&&incoming.overall-out.overall+out.condition.fatigue*.25>=0;
   const rotation=m.minute>=68&&Math.abs(margin)>=14;
   const performance=m.minute>=55&&out.stats.minutes>=30&&out.stats.errors+out.stats.penalties>=4;
-  if(!limited&&!planned&&!out.injured&&!development&&!freshness&&!tactical&&!rotation&&!performance)continue;
+  if(!limited&&!planned&&!promised&&!out.injured&&!development&&!freshness&&!tactical&&!rotation&&!performance)continue;
   // Preserve late injury cover until the last ten minutes.
   if(!limited&&!out.injured&&t.bench.length<=2&&m.minute<70)continue;
-  const reason=out.injured?'injury':limited?'return-to-play minutes limit':planned?'manager bench plan':development?'planned development minutes':freshness?'fresh legs':tactical?'chasing the result':performance?'performance':'rotation with the result opening up';
+  const reason=out.injured?'injury':limited?'return-to-play minutes limit':promised?'senior pathway opportunity':planned?'manager bench plan':development?'planned development minutes':freshness?'fresh legs':tactical?'chasing the result':performance?'performance':'rotation with the result opening up';
   if(!substitute(m,side,out.id,incoming.id))m.events[m.events.length-1].text+= ' Assistant: '+reason+'.';
  }
 }
@@ -154,7 +158,15 @@ function resolvePhase(m:GameMatch){
  checkpoint(m);
  if(m.halftime&&m.minute===40&&!m.halfTimeHandled){m.halfTimeHandled=true;for(let side=0;side<2;side++){const t=m.teams[side];if(!t.autoHalfTime)continue;const advice=halfTimeAdvice(m,side);if(m.tacticalVersion!==25&&advice.plan&&t.approach!=='Development')changeTactics(m,side,MATCH_PLANS[advice.plan]);for(const sub of advice.subs){if(!substitute(m,side,sub.off,sub.on))m.events[m.events.length-1].text+=' Assistant halftime: '+sub.reason+'.';}}}
  if(m.halftime&&m.minute===40)event(m,m.possession,'second_half',`${m.teams[m.possession].name} receive the second-half kick-off.`);
- if(m.intelligence)for(let i=0;i<2;i++){if(!m.teams[i].autoHalfTime)continue;const a=aiDecision(m,i);if(a)updateRugby(m,i,{...plan(m.teams[i].rugby),...a.patch},a.reason);}
+ if(m.intelligence)for(let i=0;i<2;i++){
+  const team=m.teams[i],decision=closingDecision(m,i);
+  if(decision){
+   logTactic(team,'closing_checked');
+   if(decision.choice!=='Hold current plan')updateRugby(m,i,{...plan(team.rugby),...decision.patch},decision.reason);
+   else event(m,i,'closing_review',decision.reason);
+   continue;
+  }
+  if(!team.autoHalfTime||team.tacticalLog?.closing_checked)continue;const a=aiDecision(m,i);if(a)updateRugby(m,i,{...plan(m.teams[i].rugby),...a.patch},a.reason);}
  const side=m.possession,other=1-side,t=m.teams[side],d=m.teams[other],tac=t.tactics,def=d.tactics;const advanced=m.rugbyVersion===2,rp=plan(t.rugby),dp=plan(d.rugby);
  const seconds=(CONFIG.phaseSeconds+random(m)*CONFIG.phaseJitter)*(1-.12*(tac.tempo-1));const end=!m.halftime?40:m.extraTime?100:80;const dt=Math.min(seconds/60,end-m.minute);m.minute+=dt;t.stats.possessionSeconds+=dt*60;m.teams[m.field>=50?side:other].stats.territorySeconds+=dt*60;t.stats.territorySum+=m.field;t.stats.phases++;
  for(let team=0;team<2;team++){

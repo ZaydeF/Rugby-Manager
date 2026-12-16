@@ -1,3 +1,4 @@
+import {finishes} from './closing.ts';
 import {z} from 'zod';
 import type {Side,SimPlayer} from './types.ts';
 import {richSkill} from './skill.ts';
@@ -8,6 +9,7 @@ export const roleNames={first:'First distributor',second:'Second distributor',ru
 const id=z.string().max(100);
 export const systemSchema=z.object({shape:z.enum(shapes),first:id,second:id,runner:id,chase:id,cover:id,
  succession:z.object({first:id.optional(),second:id.optional(),runner:id.optional(),chase:id.optional(),cover:id.optional()}).strict().optional(),
+ closing:z.object({minute:z.union([z.literal(50),z.literal(60),z.literal(70)]),ahead:z.enum(finishes),level:z.enum(finishes),behind:z.enum(finishes)}).strict().optional(),
  launchDepth:z.number().int().min(0).max(4).optional(), exitUrgency:z.number().int().min(0).max(4).optional(), edgeWidth:z.number().int().min(0).max(4).optional()}).strict();
 export type ClubSystem=z.infer<typeof systemSchema>;
 export type SystemRole=typeof systemRoles[number];

@@ -9,7 +9,7 @@ import {reserved} from '../market/engine.ts';
 export const pathways=['Development XV','Senior opportunity'] as const;
 export const projectGoals=['Distribution','Gain line','Backfield','Throwing'] as const;
 export const goalSkills={Distribution:['passing','decision_making'],'Gain line':['carrying','power'],Backfield:['aerial','defensive_positioning'],Throwing:['throwing','composure']} as const;
-const projectSchema=z.object({id:z.string().min(1).max(100),goal:z.enum(projectGoals),route:z.enum(pathways),opened:z.number().int(),coach:z.string().max(100),reps:z.number().min(0).max(40),minutes:z.number().min(0).max(4000),matched:z.number().min(0).max(40),missed:z.number().int().min(0).max(40),lastMinutes:z.number().min(0).max(100),lastReview:z.string().max(100),senior:z.number().min(0).max(4000),youth:z.number().min(0).max(4000)}).strict();
+const projectSchema=z.object({booking:z.string().max(100).optional(),id:z.string().min(1).max(100),goal:z.enum(projectGoals),route:z.enum(pathways),opened:z.number().int(),coach:z.string().max(100),reps:z.number().min(0).max(40),minutes:z.number().min(0).max(4000),matched:z.number().min(0).max(40),missed:z.number().int().min(0).max(40),lastMinutes:z.number().min(0).max(100),lastReview:z.string().max(100),senior:z.number().min(0).max(4000),youth:z.number().min(0).max(4000)}).strict();
 const blockSchema=z.object({fixture:z.string().max(100),week:z.number().int(),plan:systemSchema.nullable(),assistantNote:z.string().max(550).optional(),staff:z.array(z.string().max(100)).max(3),used:z.number().int().min(0).max(3),backupKey:z.string().max(600).optional(),backupPractice:z.number().min(0).max(1).optional(),rehearsal:z.number().min(0).max(1),assignments:z.array(z.string().max(100)).max(3)}).strict();
 export const identitySchema=z.object({version:z.literal(1),system:systemSchema.nullable(),projects:z.array(projectSchema).max(2),block:blockSchema.nullable(),delegate:z.boolean(),priority:z.enum(['Adaptive','Backup combination','Academy','Recovery']).optional(),learning:z.record(z.number().min(0).max(1)).optional(),brief:z.enum(['Any','Distribution','Gain line','Backfield']).default('Any')}).strict();
 export type ClubIdentity=z.infer<typeof identitySchema>;
@@ -62,7 +62,7 @@ export function renewProject(s:Season,id:string){
  catch(error){c.projects=current;throw error;}
 }
 export function releaseProject(s:Season,id:string){editable(s);const c=identity(s);c.projects=c.projects.filter(p=>p.id!==id);}
-export function setProjectRoute(s:Season,id:string,route:ProjectRoute){editable(s);const p=s.clubIdentity?.projects.find(p=>p.id===id),player=eligibleProjects(s).find(p=>p.id===id);if(!p||!player||!pathways.includes(route)||route==='Development XV'&&(worldAge(s,player)??99)>=21)throw Error('Choose an eligible pathway for this prospect.');p.route=route;}
+export function setProjectRoute(s:Season,id:string,route:ProjectRoute){editable(s);const p=s.clubIdentity?.projects.find(p=>p.id===id),player=eligibleProjects(s).find(p=>p.id===id);if(!p||!player||!pathways.includes(route)||route==='Development XV'&&(worldAge(s,player)??99)>=21)throw Error('Choose an eligible pathway for this prospect.');p.route=route;if(route!=='Senior opportunity')delete p.booking;}
 const weekOf=(date:string)=>Math.floor((Date.parse(date.slice(0,10))/86400000+3)/7);
 export function coachingCapacity(s:Season){const c=coaches(s);return !c?.funded?0:c.staff.some(p=>p.capacity>=80)?3:2;}
 export function nextBlock(s:Season){const f=nextClubFixture(s),b=s.clubIdentity?.block;return {fixture:f,used:f&&b?.week===weekOf(f.date)?b.used:0,capacity:coachingCapacity(s)};}
@@ -116,8 +116,9 @@ export function reviewProjects(s:Season,fixture:string){
   p.senior=a;p.youth=b;p.lastReview=fixture;p.lastMinutes=Math.min(100,minutes);p.minutes=Math.min(4000,p.minutes+minutes);
   if(minutes>=20){p.missed=0;if(s.clubIdentity?.block?.fixture===fixture&&s.clubIdentity.block.assignments.includes(p.id)){const level=p.route==='Senior opportunity'?1:.65;p.matched=Math.min(40,p.matched+Math.min(1,minutes/55)*level);}}
   else if(!s.condition[p.id].injuryWeeks&&availability(s,p.id)==='AVAILABLE'){p.missed=Math.min(40,p.missed+1);if(p.missed>=3)s.condition[p.id].morale=Math.max(0,s.condition[p.id].morale-2);}
+  const booked=p.booking===fixture;delete p.booking;
   const name=worldPlayers(s).find(x=>x.id===p.id)?.name??p.id;
-  addStory(s,{id:`academy-review-${fixture}-${p.id}`,category:'Development',title:`${name}: pathway review`,text:`${Math.round(minutes)} minutes on the agreed ${p.route} pathway · ${Math.round(p.minutes)} project minutes this season. ${p.missed>=3?`Missed ${p.missed} available opportunities; morale is falling. Review the route to minutes.`:'Coach and match evidence are recorded in Academy projects.'}`,players:[p.id],clubs:[s.teamId],important:p.missed>=3});
+  addStory(s,{id:`academy-review-${fixture}-${p.id}`,category:'Development',title:booked?name+(minutes>=20?": senior target met":": below 20 senior minutes"):`${name}: pathway review`,text:`${Math.round(minutes)} minutes on the agreed ${p.route} pathway · ${Math.round(p.minutes)} project minutes this season. ${p.missed>=3?`Missed ${p.missed} available opportunities; morale is falling. Review the route to minutes.`:'Coach and match evidence are recorded in Academy projects.'}`,players:[p.id],clubs:[s.teamId],important:p.missed>=3||booked&&minutes<20});
  }
 }
 export function projectGrowth(s:Season,id:string,comp:string){const p=s.clubIdentity?.projects.find(p=>p.id===id&&p.opened===s.year);return p&&registered(s,id)&&comp===s.world?.primary?Math.min(.16,p.matched*.045,p.reps*.025):0;}

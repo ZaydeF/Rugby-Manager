@@ -1,3 +1,5 @@
+**Season Desk update:** [Run locally and read the full change report](docs/season-desk.md). With Node 24, run `npm ci` then `npm run play` and open http://127.0.0.1:4173/play.
+
 # Super Rugby Manager — Management and annual development
 
 Product Cohesion 1.0 is available as a **release candidate on the feature branch**.

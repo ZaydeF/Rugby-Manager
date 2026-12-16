@@ -13,6 +13,7 @@ export function adjustBudget(s:Season,wages:number){const f=s.management!.financ
 export function plannedSelection(s:Season,data:SimUniverse,opponent?:string,base?:string[]){
  const squad=careerUniverse(s,data).players.filter(p=>p.squad_id===s.teamId),cfg=plans(s),minutes=Object.fromEntries(squad.map(p=>[p.player_id,formSummary(s,p.player_id).minutes]));
  const played=s.fixtures.filter(f=>f.result&&(f.home===s.teamId||f.away===s.teamId)).length;
+ const games=s.fixtures.filter(f=>f.round<=(s.world?.primary==='NPC'?10:16)&&[f.home,f.away].includes(s.teamId)).length||14;
  const opp=opponent?careerUniverse(s,data).players.filter(p=>p.squad_id===opponent).sort((a,b)=>b.overall-a.overall).slice(0,15):[];
  const own=[...squad].sort((a,b)=>b.overall-a.overall).slice(0,15);const easy=opp.length>0&&own.reduce((n,p)=>n+p.overall,0)/15-opp.reduce((n,p)=>n+p.overall,0)/15>=4;
  const instructions=matchInstructions(s);const used=new Set<string>();return autoSelect(squad,s.condition,s.benchSplit).map((fallback,slot)=>{
@@ -23,7 +24,7 @@ export function plannedSelection(s:Season,data:SimUniverse,opponent?:string,base
   const pref=cfg.preferred[String(slot)];if(pref?.starter===p.player_id)n+=7;if(pref?.backup===p.player_id)n+=2;
   if(!instruction){const path=getPathway(s,p.player_id).pathway;if(path==='Rest')n-=10000;else if(path==='U21 priority'&&youthMember(s,p.player_id,s.teamId))n-=500;else if(path==='Managed transition')n+=slot>=15?5:-2;}
   if(slot>=15&&Object.values(cfg.preferred).some(x=>x.backup===p.player_id))n+=4;
-  if(plan){const behind=Math.max(0,plan.minutes*Math.min(1,(played+1)/14)-(minutes[p.player_id]??0));n+=Math.min(cfg.approach==='Development'?13:cfg.approach==='Balanced'?8:3,behind/25);if(plan.role==='Key starter'&&slot<15)n+=4;if(plan.usage==='Regular bench')n+=slot>=15?5:-3;if(plan.usage==='Start easier fixtures'&&easy&&slot<15)n+=8;}
+  if(plan){const behind=Math.max(0,plan.minutes*Math.min(1,(played+1)/games)-(minutes[p.player_id]??0));n+=Math.min(cfg.approach==='Development'?13:cfg.approach==='Balanced'?8:3,behind/25);if(plan.role==='Key starter'&&slot<15)n+=4;if(plan.usage==='Regular bench')n+=slot>=15?5:-3;if(plan.usage==='Start easier fixtures'&&easy&&slot<15)n+=8;}
   return n;
  }
 }
