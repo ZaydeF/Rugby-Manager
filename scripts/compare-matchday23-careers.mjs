@@ -12,8 +12,14 @@ const s=newWorld(team,+seed),rows=[];
 for(let run=0;run<Number(years);run++){
  const year=s.year,row={year,matches:0,throws:0,launches:0,uncovered:0,pointsFor:0,pointsAgainst:0,days:0};
  let project=s.clubIdentity?.projects[0];
+ try{
  if(project){if(eligibleProjects(s).some(p=>p.id===project.id))renewProject(s,project.id);else{releaseProject(s,project.id);project=null;}}
  if(!project){const p=eligibleProjects(s).find(p=>worldAge(s,p)<21&&!s.selection.slice(0,15).includes(p.id));if(p)addProject(s,p.id,'Distribution','Development XV');}
+ }catch(e){
+  if(!/uncommitted cash/.test(e.message))throw e;
+  row.unfunded=true;
+  if(project)releaseProject(s,project.id);
+ }
  const prospect=s.clubIdentity?.projects[0]?.id;row.prospect=prospect??null;row.coachingSessions=0;
  while(s.year===year&&row.days<520){
   if(s.world.announcement)s.world.announcement=null;
@@ -31,7 +37,7 @@ for(let run=0;run<Number(years);run++){
   row.cash=s.management.finances[team].cash;
   advanceDay(s);row.days++;
  }
- assert(s.year>year&&row.matches);assert(validSave(s,{}));rows.push(row);
- console.error(team,policy,year,row.matches);
+ assert(s.year>year&&row.matches);assert(validSave(s,{}));row.saveBytes=JSON.stringify(s).length;rows.push(row);
+ console.error(JSON.stringify(row));
 }
 console.log(JSON.stringify({team,seed:+seed,policy,rows},null,2));

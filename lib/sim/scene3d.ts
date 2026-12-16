@@ -17,7 +17,8 @@ export function fieldPosition(m:GameMatch,side=m.possession,field=m.field){retur
 const onField=(p:SimPlayer|undefined,m:GameMatch):p is SimPlayer=>!!p&&!p.left&&!p.sentOff&&!p.injured&&p.cardUntil<=m.minute;
 function anchor(m:GameMatch):Vec3 {
   const zone=m.teams[m.possession].rugby?.zone??'';
-  const offset=zone.toLowerCase().includes('left')?-17:zone.toLowerCase().includes('right')?17:0;
+  const edge=hash(m.id+':edge:'+m.teams[m.possession].stats.possessions)>.5?1:-1;
+  const offset=zone==='Edges'?edge*17:zone==='Blindside'?edge*22:zone.toLowerCase().includes('left')?-17:zone.toLowerCase().includes('right')?17:0;
   return [fieldPosition(m),.95,clamp(offset+(hash(`${m.id}:${m.phase}:${m.rng}`)-.5)*28,-26,26)];
 }
 function formation(m:GameMatch,ball:Vec3):Map<string,Vec3>{
@@ -26,8 +27,12 @@ function formation(m:GameMatch,ball:Vec3):Map<string,Vec3>{
     const p=m.teams[side].players[id];if(!onField(p,m))return;
     const attack=side===m.possession;
     const call=m.teams[side].clubSystem?.plan;const depth=(attack&&i>=9?-((call?.launchDepth??2)-2):0)+(attack?(i<8?-4-Math.floor(i/3)*2:i===8?-2:-9-(i-9)*.75):(i<8?6+(i%2)*1.5:i<14?10:23));
+    const defence=m.teams[side].rugby;
+    const press=attack?0:defence?.defence==='Blitz'?3:defence?.defence==='Aggressive line speed'?2:0;
+    const depthShift=!attack&&i===14&&defence?.backfield==='Deep cover'?6:i<14?-press:0;
+    const spread=!attack&&i>=10&&defence?.defence==='Protect edges'?1.22:1;
     const lane=i<8?(i%4-1.5)*4.2:i===8?-1:i===9?5:(i-12)*10;
-    positions.set(id,[clamp(ball[0]+dir*depth,-53,53),0,clamp(attack?ball[2]*.35+lane:lane*(.9+((call?.edgeWidth??2)-2)*.07),-31,31)]);
+    positions.set(id,[clamp(ball[0]+dir*(depth+depthShift),-53,53),0,clamp(attack?ball[2]*.35+lane:lane*spread*(.9+((call?.edgeWidth??2)-2)*.07),-31,31)]);
   });
   return positions;
 }
@@ -52,8 +57,9 @@ export function matchScene(bridge:PlaybackScene,reducedMotion=false):MatchScene 
     const goal=action==='goal',flight=smooth((progress-.12)/.8);
     ball=[mix(start[0],goal?dir*58:end[0],flight),.8+Math.sin(Math.PI*flight)*(goal?16:13),mix(start[2],goal?(event?.kind==='missed_kick'?12:0):end[2],flight)];
   }else if(action==='lineout'){
-    const z=30,throwT=smooth((progress-.12)/.65);
-    ball=[mix(start[0],end[0],t),1+Math.sin(Math.PI*throwT)*5.5,z-throwT*9];
+    const z=34,throwT=smooth((progress-.12)/.47);
+    const descent=smooth((progress-.59)/.32);
+    ball=[mix(start[0],end[0],t),1.8+Math.sin(Math.PI*throwT)*1.1+throwT*1.6-descent*2.2,z-throwT*9.5];
   }else if(action==='scrum')ball=[mix(start[0],end[0],t),.28,mix(start[2],end[2],t)];
   else if(action==='carry'||action==='turnover'){
     const pass=clamp(progress/.28,0,1),run=smooth((progress-.24)/.67);
@@ -83,11 +89,19 @@ export function matchScene(bridge:PlaybackScene,reducedMotion=false):MatchScene 
       position=[mix(position[0],ball[0]+dir*.75,tackle),0,mix(position[2],ball[2]+.7,tackle)];lean=progress>.85?teamDir*.7*smooth((progress-.85)/.15):0;
     }
     if(action==='launch'&&isCarrier){const run=smooth((progress-.72)/.28);position=[mix(runStart[0],end[0],run),0,mix(runStart[2],end[2],run)];}
-    if(action==='scrum'&&i<8)position=[mix(start[0],end[0],t)+(ts===side?-1:1)*dir*(1.5+Math.floor(i/3)*1.2),0,start[2]+(i%3-1)*1.4];
+
     if(action==='scrum'&&i<8)lean=ts===side?-.65*dir:.65*dir;
-    if(action==='lineout'&&i<8){position=[end[0]+(ts===side?-1.3:1.3),0,22+(i%4)*2];if(i===3||i===4)position[1]=Math.sin(Math.PI*t)*1.5;}
+    if(action==='lineout'&&i<8){
+      const lane=[29,34,27.5,24.5,21.5,26,23,20][i];
+      const lift=smooth((progress-.32)/.27)*(1-smooth((progress-.59)/.32));
+      position=[mix(start[0],end[0],t)+(i===1?(ts===side?0:2.5):(ts===side?-.85:.85)),i===3?lift*1.6:0,lane];
+    }
+    if(action==='scrum'&&i<8){
+      const row=i<3?0:i===7?2:1,lane=[-1,0,1,-.5,.5,-1.5,1.5,0][i];
+      position=[mix(start[0],end[0],t)+(ts===side?-1:1)*dir*(.85+row*1.24),0,start[2]+lane*1.25];
+    }
     const distance=Math.hypot(b[0]-a[0],b[2]-a[2]);
-    const stride=moving?Math.sin(progress*Math.PI*(isCarrier?8:5)+hash(id)*6.28)*clamp(distance/8+.3,.2,1):0;
+    const stride=moving&&!(i<8&&(action==='lineout'||action==='scrum'))?Math.sin(progress*Math.PI*(isCarrier?8:5)+hash(id)*6.28)*clamp(distance/8+.3,.2,1):0;
     players.push({id,name:p.name,side:ts,shirt:p.shirtNumber??i+1,position,heading:teamDir===1?0:Math.PI,stride,lean,carrier:id===eventPlayer});
   });
   return {players,ball,ballSpin:(action==='kick'||action==='goal')?progress*28:progress*5,possession:progress<.85?from.possession:to.possession,action,carrier:eventPlayer,direction:dir,progress};

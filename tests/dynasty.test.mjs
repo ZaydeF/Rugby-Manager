@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newWorld,signScholarships,nextYear} from '../lib/world/engine.ts';
+import {board,visit,prospects} from '../lib/world/combine.ts';
+import {worldPlayers,registration} from '../lib/world/catalog.ts';
+import {validSave} from '../lib/sim/validation.ts';
+import {develop} from '../lib/world/development.ts';
+import {payroll} from '../lib/management/state.ts';
+for(const team of ['1','4','5','6','npc-9'])test(team+' trial to registration, persistence and next intake',()=>{
+ const s=newWorld(team,13),cohort=prospects(s),ids=cohort.map(x=>x.player.id);
+ assert.equal(new Set(cohort.map(x=>x.player.name)).size,8);
+ for(const id of ids.slice(0,3))visit(s,id);
+ assert.throws(()=>visit(s,ids[3]));assert.throws(()=>signScholarships(s,[ids[0],ids[0]],ids[0]));
+ const snapshot=JSON.parse(JSON.stringify(s));assert(validSave(snapshot,{}));
+ assert.deepEqual(prospects(snapshot).map(x=>x.player),cohort.map(x=>x.player));
+ const budget=payroll(s,team);signScholarships(s,ids.slice(0,2),ids[0]);
+ assert.equal(payroll(s,team),budget+36000);assert.throws(()=>signScholarships(s,ids.slice(0,2),ids[0]));
+ assert(validSave(s,{}));assert.equal(Object.keys(board(s).clubs).length,8);
+ for(const id of ids)assert.equal(registration(s,id,s.world.primary)?.teamId,board(s).clubs[id]);
+ const bal=s.management.finances[team];const cash=bal.cash;
+ nextYear(s);assert.equal(bal.cash,cash+bal.annualAllowance);assert(!board(s));
+ assert.equal(worldPlayers(s).filter(p=>ids.includes(p.id)).length,8);
+ assert(validSave(s,{}));assert(!prospects(s).some(p=>ids.includes(p.player.id)));
+});
+test('a lead scholarship needs actual exposure and changes development without changing the potential ceiling',()=>{
+ const s=newWorld('1',15),ids=prospects(s).map(x=>x.player.id),id=ids[5];
+ signScholarships(s,[id,ids[0]],id);
+ const run=(lead,minutes)=>{const x=structuredClone(s);board(x).focus=lead;
+ x.world.stats['2026-SR']={[id]:{apps:minutes?6:0,minutes,ratings:42,injuryWeeks:0}};
+ develop(x,'SR');assert.equal(x.world.players[id].savePA,s.world.players[id].savePA);return x.management.players[id].ability;};
+ assert.equal(run(id,0),run(ids[0],0));assert(run(id,400)>run(ids[0],400));
+});

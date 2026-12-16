@@ -1,0 +1,24 @@
+# Rugby Manager 7.0 · Dynasty preview
+16 December 2026 | Branch feature/dynasty-7 | Local and browser career
+
+## Start on Windows
+
+Export your existing career under Career & save options before switching builds. Close your old server. Install Node.js 24 and extract the entire archive. Double-click Rugby-Manager/Play-Windows.cmd and leave the console open. Open http://127.0.0.1:4173/play. The package does not require npm or a hosted account. From source use npm.cmd ci then npm.cmd run play from the project root. The default local save slot and previous version are in RugbyManagerSaves under your home folder. Use one tab. A new save gets staggered fictional contract dates; loaded saves keep their actual terms.
+
+## First week
+
+1. Open Newgens. These are fictional prospects in addition to the existing local intake. The annual class is optional and closes at rollover. Trial three of eight players. Each drill has ten seeded attempts; a scout estimates upside with less uncertainty after a trial. Ability and the development ceiling remain hidden. The recommendation weighs estimated quality against positional cover. Your provisional pair is not binding until you sign. Assessments persist in the save.
+2. Select two players and order them. Sign both commits $36,000 annual payroll through this season plus two. Other clubs with space can sign the rest, favouring thin academy units. Unplaced players remain unattached. Choose Youth / Development matches for minutes. The lead receives extra coaching during this season and next: up to 20% of positive development at 320 effective minutes and a 20/20 youth lead, capped by headroom. The scholarship does not raise potential. Revisit a previous class to see minutes, tries and club moves. Watch for the first time a player you passed on faces you.
+3. Check Succession for expiring players, projected ages and contracted cover through year +3. In Staff → Responsibilities, delegate both renewal proposals and approvals for automatic responses on assistant talks up to +15% salary. Manual negotiations, release instructions and higher counters stay yours. Check outstanding offers and available budget. Annual operating grants resume at world rollover.
+4. Use Squad → Readiness to compare levels. The remaining views are Selection, Performance and Contracts. Staff recommendations now allocate a finite supply of minutes by position. Young players receive increased priority under Development. Unit coaching and youth exposure influence progression. Early and late growth windows vary by player and seed.
+5. At matchday, start a managed fixture, choose Mode → SimCast, then Play. Use Close finish (within seven after 65 minutes), Two tries conceded, Low condition (55%) or Penalty run (three from a recent checkpoint). Medical, card and penalty stops still apply. Pause to change mode. Quick subs applies bench choices directly with saved role cover; keep it off to review handovers. Quick sim and assistant takeover remain available.
+6. Open Inbox → Reports. The new comparison uses other team performances already recorded through the fixture, excluding your own. Check actual score changes and period evidence before adjusting training. The AI can react to repeated wide breaks and kick regains. The 3D view has new lineout spacing and lift timing, scrum rows and tactical alignment.
+7. Dynasty shows honours, career team records, club XV and best individual seasons. The XV requires 320 minutes; ten neutral ratings at 6.5 reduce small-sample bias. New awards compare within competition and position, with separate rating improvement and breakthrough criteria.
+
+## Scope
+
+A playable preview. The UI rebuild concentrates on the shared workspace, overview, inbox, register, staff navigation, scholarship room and career records. Detailed legacy screens remain. No full custom table editor, standalone manager hall of fame, new staff hiring categories, comprehensive franchise philosophies, complete finance rebalance, or replacement character-animation engine. Academy contracts and player origins are game abstractions. Current position groupings are broad, and the showcase does not simulate a complete trial match. Existing regional pathways remain distinct. Unattended rosters can still collapse. Do not interpret one-seed tests as real-world calibration.
+
+## Reproduce
+
+Run npx tsc --noEmit and npm test. Run node desktop/build.mjs and node scripts/check-desktop.mjs. For accelerated careers use node scripts/dynasty-run.mjs 1 retain 5 173 or change retain to ignore. Append --legacy-expiry to exercise the original contract cliff. These runs progress by round and use explicit offseason actions; they bypass daily calendar effects. Results in dynasty-comparison.json were collected during development before the optional trial feature and additional award records. Browser screenshots are from actual local builds. Windows shell and physical GPU performance were not tested.

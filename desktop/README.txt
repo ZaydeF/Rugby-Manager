@@ -1,4 +1,4 @@
-RUGBY MANAGER | Season Desk
+RUGBY MANAGER | Dynasty · Preview
 Requires Node.js 24 on a computer. No npm install required in this folder.
 Windows: double-click Play-Windows.cmd. Or open a terminal in this folder
 on Windows, macOS or Linux and enter: node play.mjs

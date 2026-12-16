@@ -13,9 +13,9 @@ export function Week({s,go}:{s:Season;go:(tab:string)=>void}){
  const closing=s.clubIdentity?.system?.closing;
  return <><nav className="week-grid" aria-label="Club decisions">{[
  ['Selection','Starting XV',xi.length+' / 15',risk.length?risk.length+' availability or minutes flags':'Review the bench'],
- ['Staff','Coaching',fixture?Math.max(0,capacity-used)+' slots left':'No fixture',used+' used this week'],
- ['Coaching','Academy',projects.length+' / 2 funded',projects.filter(p=>p.missed>=2).length+' need minutes'],
- ['Tactics','Closing plan',closing?closing.minute+'′ review':'Manual',closing?'Behind: '+closing.behind:'Set score triggers']
+ ['Programme','Coaching',fixture?Math.max(0,capacity-used)+' slots left':'No fixture',used+' used this week'],
+ ['Projects','Academy',projects.length+' / 2 funded',projects.filter(p=>p.missed>=2).length+' need minutes'],
+ ['Combinations','Closing plan',closing?closing.minute+'′ review':'Manual',closing?'Behind: '+closing.behind:'Set score triggers']
  ].map(([page,label,value,detail])=><button key={page} onClick={()=>go(page)}><small>{label}</small><b>{value}</b><span>{detail}</span></button>)}</nav>
  {prior.length>0&&<div className="week-form"><span>Recent results</span>{prior.map(f=>{const a=f.result!.teams.find(t=>t.id===s.teamId)!,b=f.result!.teams.find(t=>t!==a)!,diff=a.stats.score-b.stats.score;
  return <button key={f.id} onClick={()=>go('Schedule')} title={b.name}><b className={diff>0?'won':diff<0?'lost':''}>{diff>0?'W':diff<0?'L':'D'} {a.stats.score}–{b.stats.score}</b> {catalog.teams.find(t=>t.id===b.id)?.name??b.name}</button>})}</div>}</>;

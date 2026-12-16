@@ -1,0 +1,34 @@
+// Accelerated competition rounds, without daily calendar effects. Same starting state per policy.
+import assert from 'node:assert/strict';
+import {newWorld,advanceWorld,quickSim} from '../lib/world/engine.ts';
+import {projected} from '../lib/world/catalog.ts';
+import {setResponsibility,approveRenewals} from '../lib/club/staff.ts';
+import {assistantRenewals} from '../lib/market/engine.ts';
+import {validSave} from '../lib/sim/validation.ts';
+const [team='1',policy='retain',years='5',seed='173']=process.argv.slice(2);
+const s=newWorld(team,+seed);
+if(process.argv.includes('--legacy-expiry')){
+ for(const c of Object.values(s.management.players))c.contractEnd=s.year+2;
+ for(const c of Object.values(s.world.provincialContracts??{}))c.endYear=s.year+2;
+}
+setResponsibility(s,'renewals',policy==='retain');
+setResponsibility(s,'confirmRenewals',policy==='retain');
+for(let y=0;y<+years;y++){
+ const year=s.year,row={year,team,policy,pf:0,pa:0,played:0,won:0,offered:0};
+ while(s.year===year){
+  if(s.world.phase===s.world.primary&&s.fixtures.some(f=>f.round===s.round&&[f.home,f.away].includes(team)&&!f.result)){
+   quickSim(s);
+   const a=s.activeMatch.teams.find(t=>t.id===team),b=s.activeMatch.teams.find(t=>t.id!==team);
+   row.pf+=a.stats.score;row.pa+=b.stats.score;row.played++;row.won+=Number(a.stats.score>b.stats.score);
+  }
+  if(s.world.phase==='offseason'&&policy==='retain'){
+   if(!s.market.windowDay)row.offered=assistantRenewals(s,projected(s));
+   approveRenewals(s);
+  }
+  advanceWorld(s);
+ }
+ row.completed=s.market.threads.filter(t=>t.year===year&&t.buyer===team&&t.seller===team&&t.stage==='completed').length;
+ row.size=Buffer.byteLength(JSON.stringify(s));
+ console.log(JSON.stringify(row));
+ assert(row.played>0&&validSave(s,{}));
+}

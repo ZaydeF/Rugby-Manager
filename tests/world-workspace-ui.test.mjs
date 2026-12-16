@@ -14,7 +14,7 @@ for(const team of ['1','npc-9'])test(`professional workspace, readiness register
   const desk=renderToStaticMarkup(React.createElement(workspace.ManagerDesk,props));
   assert.match(desk,/Club briefing/);assert.match(desk,/Next fixture/);assert.match(desk,/The week ahead/);assert.match(desk,/Selection room/);
   const nav=renderToStaticMarkup(React.createElement(workspace.WorkspaceNavigation,{...props,tab:'Fitness'}));
-  assert.equal((nav.match(/<button/g)??[]).length,6);assert.match(nav,/Recruitment/);assert.match(nav,/aria-current="page"/);
+  for(const page of ['Inbox','Medical','Dynasty','Succession','Team sheet','International'])assert.ok(nav.includes(page));assert.equal((nav.match(/aria-current="page"/g)??[]).length,1);assert.match(nav,/Recruitment/);assert.match(nav,/aria-current="page"/);
   const primitives=await vite.ssrLoadModule('/app/play/product/primitives.tsx');
   const secondary=renderToStaticMarkup(React.createElement(primitives.SectionNav,{tab:'Fitness',navigate:()=>{}}));
   assert.match(secondary,/Fitness &amp; sharpness/);assert.match(secondary,/aria-current="page"/);
@@ -28,7 +28,7 @@ for(const team of ['1','npc-9'])test(`professional workspace, readiness register
 });
 test('cohesion pages expose real decisions, bounded preparation and contract controls',async()=>{
  const s=newWorld('1',12),{projected}=await import('../lib/world/catalog.ts'),data=projected(s),props={s,data,mutate:()=>{},onPlayer:()=>{},navigate:()=>{},onInbox:()=>{}};
- for(const [file,words] of [['home',['Decisions','Club briefing','Next fixture','Season context']],['squad-table',['First-team squad','Potential','Search first-team squad','Select visible players']],['preparation',['Weekly team emphasis','Not yet trained this week','Opposition evidence']],['recruitment',['Recruitment decision','Proposed contract years','Scout player','Open negotiation']]]){
+ for(const [file,words] of [['home',['Manager’s desk','Club targets','Next fixtures','Standings','Starting XV','Match centre']],['squad-table',['First-team squad','Potential','Search first-team squad','Select visible players']],['preparation',['Weekly team emphasis','Not yet trained this week','Opposition evidence']],['recruitment',['Recruitment decision','Proposed contract years','Scout player','Open negotiation']]]){
  const module=await vite.ssrLoadModule('/app/play/product/'+file+'.tsx'),html=renderToStaticMarkup(React.createElement(module.default,props));for(const word of words)assert.ok(html.includes(word),`${file}: ${word}`);assert.ok(!html.includes('undefined'));if(file==='recruitment')assert.ok(!html.includes('<option value="4"'));if(file==='squad-table'){assert.match(html,/of 5 stars/);assert.doesNotMatch(html,/>CA<|CA \d|Potential range/);assert.match(html,/Scrum Half/);}
  }
 });

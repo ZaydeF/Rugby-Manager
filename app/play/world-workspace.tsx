@@ -11,7 +11,27 @@ import {kitStyle} from './team-kit';
 
 const name=(id:string)=>catalog.teams.find(t=>t.id===id)?.name??'Club';
 export function ClubMark({id,large=false}:{id:string;large?:boolean}){const t=catalog.teams.find(t=>t.id===id);return <span className={`club-mark ${large?'large':''}`} style={kitStyle(id)} aria-hidden="true"><Shield/><b>{t?.abbr?.slice(0,3)??name(id).slice(0,3).toUpperCase()}</b></span>;}
-export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){const active=department(tab);return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>CAREER WORLD</small></div></div><div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div><nav className="product-primary-nav" aria-label="Career departments">{DEPARTMENTS.map(d=><button key={d.name} aria-current={active.name===d.name?'page':undefined} onClick={()=>navigate(d.name==='Development'&&s.world!.primary==='SR'?'NPC Watch':d.route)}>{d.name}</button>)}</nav></>;}
+const groups=[
+ ['Office',['Home','Inbox','Schedule','Manager']],
+ ['Rugby',['Squad','Selection','Tactics','Fitness','Coaching','Staff']],
+ ['Future',['Recruitment','Development','Intake','Depth','Legacy']],
+ ['Competition',['Table','Stats','Club','All Blacks']]
+] as const;
+const routes:Record<string,[string,typeof Mail]>={
+ Home:['Overview',LayoutDashboard],Inbox:['Inbox',Mail],Schedule:['Calendar',CalendarDays],Manager:['Manager',Shield],
+ Squad:['Squad',Users],Selection:['Team sheet',ClipboardList],Tactics:['Tactics',Goal],Fitness:['Medical',HeartPulse],
+ Coaching:['Training',Activity],Staff:['Staff',Users],Recruitment:['Recruitment',Globe],Development:['Academy',GitBranch],
+ Intake:['Newgens',Goal],Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Standings',Trophy],Stats:['Statistics',Activity],
+ Club:['Club',Building2],'All Blacks':['International',Globe]
+};
+export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
+ const active=tab==='Programme'?'Staff':tab==='Projects'?'Development':routes[tab]?tab:department(tab).route;
+ return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>DYNASTY  /  07</small></div></div>
+ <div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div>
+ <nav className="product-primary-nav" aria-label="Career departments">{groups.map(([group,tabs])=><div key={group}><small>{group}</small>{tabs.map(t=>{
+ const [label,Icon]=routes[t];return <button key={t} aria-current={active===t?'page':undefined} onClick={()=>navigate(t)}><Icon size={15}/>{label}</button>
+ })}</div>)}</nav></>;
+}
 export function ManagerDesk({s,navigate,onPlayer,onClub}:{s:Season;navigate:(tab:string)=>void;onPlayer:(id:string)=>void;onClub:(id:string)=>void}){
   const pulse=ensurePulse(s),board=boardReport(s),date=calendarDate(s),due=matchDue(s),all=worldPlayers(s),ids=all.filter(p=>registration(s,p.id,s.world!.primary)?.teamId===s.teamId).map(p=>p.id),ready=ids.filter(id=>playerReadiness(s,id).ready&&availability(s,id)==='AVAILABLE'),injured=ids.filter(id=>s.condition[id].injuryWeeks>0),unsharp=ids.filter(id=>s.condition[id].sharpness<70&&!s.condition[id].injuryWeeks),next=s.fixtures.filter(f=>!f.result&&[f.home,f.away].includes(s.teamId)).sort((a,b)=>a.date.localeCompare(b.date))[0],last=pulse.matches.filter(m=>[m.home,m.away].includes(s.teamId)).at(-1),stories=pulse.stories.filter(x=>x.clubs.includes(s.teamId)||x.important).slice(0,5),dilemmas=selectionDilemmas(s).slice(0,3);
   const days=Array.from({length:7},(_,i)=>new Date(Date.parse(date)+i*86400000).toISOString().slice(0,10));

@@ -1,0 +1,315 @@
+{
+  "seed": 173,
+  "club": "Highlanders",
+  "simulation": "accelerated rounds; no daily calendar, no optional scholarship signings",
+  "runs": {
+    "staggeredRetain": [
+      {
+        "year": 2026,
+        "team": "1",
+        "policy": "retain",
+        "pf": 410,
+        "pa": 461,
+        "played": 15,
+        "won": 6,
+        "offered": 0,
+        "completed": 0,
+        "size": 6612612
+      },
+      {
+        "year": 2027,
+        "team": "1",
+        "policy": "retain",
+        "pf": 377,
+        "pa": 501,
+        "played": 14,
+        "won": 5,
+        "offered": 15,
+        "completed": 15,
+        "size": 11462367
+      },
+      {
+        "year": 2028,
+        "team": "1",
+        "policy": "retain",
+        "pf": 398,
+        "pa": 358,
+        "played": 15,
+        "won": 7,
+        "offered": 14,
+        "completed": 14,
+        "size": 13838789
+      },
+      {
+        "year": 2029,
+        "team": "1",
+        "policy": "retain",
+        "pf": 370,
+        "pa": 526,
+        "played": 14,
+        "won": 4,
+        "offered": 28,
+        "completed": 25,
+        "size": 16289071
+      },
+      {
+        "year": 2030,
+        "team": "1",
+        "policy": "retain",
+        "pf": 293,
+        "pa": 412,
+        "played": 14,
+        "won": 5,
+        "offered": 13,
+        "completed": 11,
+        "size": 18787840
+      }
+    ],
+    "staggeredIgnore": [
+      {
+        "year": 2026,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 410,
+        "pa": 461,
+        "played": 15,
+        "won": 6,
+        "offered": 0,
+        "completed": 0,
+        "size": 6612376
+      },
+      {
+        "year": 2027,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 377,
+        "pa": 501,
+        "played": 14,
+        "won": 5,
+        "offered": 0,
+        "completed": 0,
+        "size": 11442616
+      },
+      {
+        "year": 2028,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 220,
+        "pa": 531,
+        "played": 14,
+        "won": 2,
+        "offered": 0,
+        "completed": 0,
+        "size": 13846709
+      },
+      {
+        "year": 2029,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 105,
+        "pa": 953,
+        "played": 14,
+        "won": 0,
+        "offered": 0,
+        "completed": 0,
+        "size": 16338001
+      },
+      {
+        "year": 2030,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 26,
+        "pa": 1297,
+        "played": 14,
+        "won": 0,
+        "offered": 0,
+        "completed": 0,
+        "size": 18906474
+      }
+    ],
+    "legacyRetain": [
+      {
+        "year": 2026,
+        "team": "1",
+        "policy": "retain",
+        "pf": 410,
+        "pa": 461,
+        "played": 15,
+        "won": 6,
+        "offered": 0,
+        "completed": 0,
+        "size": 6612607
+      },
+      {
+        "year": 2027,
+        "team": "1",
+        "policy": "retain",
+        "pf": 377,
+        "pa": 501,
+        "played": 14,
+        "won": 5,
+        "offered": 0,
+        "completed": 0,
+        "size": 11434211
+      },
+      {
+        "year": 2028,
+        "team": "1",
+        "policy": "retain",
+        "pf": 369,
+        "pa": 450,
+        "played": 14,
+        "won": 4,
+        "offered": 42,
+        "completed": 42,
+        "size": 13846404
+      },
+      {
+        "year": 2029,
+        "team": "1",
+        "policy": "retain",
+        "pf": 319,
+        "pa": 471,
+        "played": 14,
+        "won": 3,
+        "offered": 0,
+        "completed": 0,
+        "size": 16235706
+      },
+      {
+        "year": 2030,
+        "team": "1",
+        "policy": "retain",
+        "pf": 349,
+        "pa": 453,
+        "played": 14,
+        "won": 3,
+        "offered": 40,
+        "completed": 34,
+        "size": 18775049
+      },
+      {
+        "year": 2031,
+        "team": "1",
+        "policy": "retain",
+        "pf": 362,
+        "pa": 444,
+        "played": 14,
+        "won": 4,
+        "offered": 0,
+        "completed": 0,
+        "size": 21280968
+      },
+      {
+        "year": 2032,
+        "team": "1",
+        "policy": "retain",
+        "pf": 388,
+        "pa": 362,
+        "played": 14,
+        "won": 6,
+        "offered": 31,
+        "completed": 29,
+        "size": 23931099
+      },
+      {
+        "year": 2033,
+        "team": "1",
+        "policy": "retain",
+        "pf": 450,
+        "pa": 364,
+        "played": 15,
+        "won": 9,
+        "offered": 1,
+        "completed": 1,
+        "size": 26594282
+      },
+      {
+        "year": 2034,
+        "team": "1",
+        "policy": "retain",
+        "pf": 323,
+        "pa": 479,
+        "played": 14,
+        "won": 2,
+        "offered": 27,
+        "completed": 27,
+        "size": 29373380
+      },
+      {
+        "year": 2035,
+        "team": "1",
+        "policy": "retain",
+        "pf": 416,
+        "pa": 446,
+        "played": 14,
+        "won": 6,
+        "offered": 2,
+        "completed": 0,
+        "size": 32196603
+      }
+    ],
+    "legacyIgnore": [
+      {
+        "year": 2026,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 410,
+        "pa": 461,
+        "played": 15,
+        "won": 6,
+        "offered": 0,
+        "completed": 0,
+        "size": 6612371
+      },
+      {
+        "year": 2027,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 377,
+        "pa": 501,
+        "played": 14,
+        "won": 5,
+        "offered": 0,
+        "completed": 0,
+        "size": 11433735
+      },
+      {
+        "year": 2028,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 369,
+        "pa": 450,
+        "played": 14,
+        "won": 4,
+        "offered": 0,
+        "completed": 0,
+        "size": 13835907
+      },
+      {
+        "year": 2029,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 0,
+        "pa": 1510,
+        "played": 14,
+        "won": 0,
+        "offered": 0,
+        "completed": 0,
+        "size": 16319178
+      },
+      {
+        "year": 2030,
+        "team": "1",
+        "policy": "ignore",
+        "pf": 42,
+        "pa": 1300,
+        "played": 14,
+        "won": 0,
+        "offered": 0,
+        "completed": 0,
+        "size": 18862922
+      }
+    ]
+  }
+}

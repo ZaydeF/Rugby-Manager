@@ -39,6 +39,14 @@ export function aiDecision(m:GameMatch,side:number){const t=m.teams[side],p=plan
  if(m.minute>=60&&margin>7&&p.kicking!=='Territorial')return {reason:`Protecting a ${margin}-point lead: longer exits and territorial kicks.`,patch:{exit:'Long exits',kicking:'Territorial',penalty:'Posts'} as Partial<RugbyPlan>};
  if(m.minute>=60&&margin< -7&&p.receipt!=='Counterattack')return {reason:`Chasing a ${-margin}-point deficit: quicker launch ball and counterattacks.`,patch:{receipt:'Counterattack',lineoutBall:'Quick',penalty:'Corner',tempo:2} as Partial<RugbyPlan>};
  const fatigue=snapshot(m,side).fatigue;if(fatigue>32&&(p.tempo??t.tactics.tempo)===2)return {reason:`The on-field group is tiring; lowering tempo to protect execution.`,patch:{tempo:1} as Partial<RugbyPlan>};
+ // Respond to observed plays, never the opponent's hidden plan.
+ const attacks=m.events.filter(e=>e.side!==side&&e.context&&e.kind==='linebreak');
+ const wide=attacks.filter(e=>e.context?.zone==='Edges').length;
+ if(wide>=3&&wide>attacks.length/2&&p.defence!=='Protect edges')
+  return {reason:wide+' breaks on the edges. Spread the defence and concede some midfield space.',patch:{defence:'Protect edges',contest:'Fan out'} as Partial<RugbyPlan>};
+ const other=m.teams[1-side].tacticalLog??{};
+ if(kickCount(other)>=8&&(other.kick_regains??0)>=3&&p.backfield!=='Deep cover')
+  return {reason:'Three or more opposition kick regains. Drop cover behind the line.',patch:{backfield:'Deep cover'} as Partial<RugbyPlan>};
  const a=diagnosis(m,side).suggestions[0];return a?{reason:a.text,patch:a.patch}:null;
 }
 export function matchLessons(m:GameMatch,side:number){const t=m.teams[side],d=m.teams[1-side],l=t.tacticalLog??{},p=plan(t.rugby),lines:string[]=[];const title=p.attack==='Kick pressure'?`Kick pressure: ${l.kick_regains??0} regains from ${l.contestable_attempts??0} contestable kicks.`:['Wide shape','Out the back'].includes(p.attack)?`Wide execution: ${t.stats.linebreaks} line breaks, ${l.quick_ball??0} quick-ball carries and ${t.stats.errors} handling errors.`:`Carry platform: ${l.positive_carries??0}/${l.carry_attempts??0} carries gained at least three metres.`;

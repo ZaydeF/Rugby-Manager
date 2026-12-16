@@ -26,3 +26,33 @@ test('position labels and colour bands use explicit common names and boundaries'
 test('scouting and preparation delegation performs actual bounded work; a better scout reduces new observation error',async()=>{const {startScouting}=await import('../lib/scouting.ts');const s=newWorld('5',62);s.world.date='2026-02-02';setResponsibility(s,'scouting',true);setResponsibility(s,'preparation',true);const own=worldPlayers(s).find(p=>registration(s,p.id,'SR')?.teamId==='5');s.condition[own.id].fatigue=50;staffDay(s);assert.equal(s.weekly.clubs['5'].emphasis,'Recovery');assert.equal(Object.keys(s.scouting.reports).length,3);assert.ok(Object.values(s.scouting.reports).every(r=>r.completed===null));s.world.date='2026-02-03';staffDay(s);assert.equal(Object.keys(s.scouting.reports).length,3);const a=newWorld('5',62),b=structuredClone(a),id=worldPlayers(a).find(p=>registration(a,p.id,'SR')?.teamId!=='5'&&!a.world.memberships.some(m=>m.active&&m.teamId==='5'&&m.playerId===p.id)).id;a.staffOffice.clubs['5'].staff.find(p=>p.role==='Head Scout').quality=10;b.staffOffice.clubs['5'].staff.find(p=>p.role==='Head Scout').quality=20;startScouting(a,id,'Prospect');startScouting(b,id,'Prospect');const truth=a.management.players[id].ability;assert.ok(Math.abs(b.scouting.reports[id].current-truth)<=Math.abs(a.scouting.reports[id].current-truth));assert.ok(validSave(s,{}));});
 
 test('Quick sim repairs an unavailable named squad, retains a legal manager selection and always finishes',()=>{for(const team of ['1','npc-9']){const s=newWorld(team,73);s.world.phase=s.world.primary;const f=s.fixtures.find(f=>[f.home,f.away].includes(team));s.round=f.round;s.world.date=f.date.slice(0,10);const before=[...s.selection];quickSim(s);assert.ok(s.activeMatch.finished);assert.deepEqual(s.selection,before);const b=newWorld(team,73);b.world.phase=b.world.primary;b.round=f.round;b.world.date=f.date.slice(0,10);const injured=b.selection[0];b.condition[injured].injuryWeeks=3;quickSim(b);assert.ok(b.activeMatch.finished);assert.ok(!b.selection.includes(injured));assert.equal(new Set(b.selection).size,23);assert.ok(validSave(b,{}));}});
+
+import {triggers} from '../lib/sim/interventions.ts';
+test('SimCast: every Super Rugby club and Otago finish identically to phase playback across seeds',()=>{
+ let stops=0;
+ for(const [index,team] of [...Array.from({length:11},(_,i)=>String(i+1)),'npc-9'].entries()){
+ const base=ready(team,173+index).activeMatch;
+ let a=structuredClone(base),b=structuredClone(base);
+ for(let i=0;i<1500&&!a.finished;i++){resume(a);advancePlayback(a);}
+ for(let i=0;i<1500&&!b.finished;i++){
+ resume(b);b=playbackSegment(b,'SimCast',triggers).next;
+ if(b.live?.pause?.includes('·'))stops++;
+ }
+ assert(a.finished&&b.finished);assert.deepEqual(b,a);
+ }
+ assert(stops>0);
+});
+import {approveRenewals} from '../lib/club/staff.ts';
+import {assistantRenewals} from '../lib/market/engine.ts';
+import {projected as dynastyData} from '../lib/world/catalog.ts';
+test('assistant renewals respect consent, salary ceiling and planned releases',()=>{
+ const s=newWorld('1',173),id=s.selection[0],c=s.management.players[id];c.contractEnd=s.year;
+ assert.equal(assistantRenewals(s,dynastyData(s),[id]),1);
+ const t=s.market.threads.at(-1);t.stage='agreed';t.terms.salary=c.salary;
+ setResponsibility(s,'renewals',true);approveRenewals(s);assert.equal(t.stage,'agreed');
+ setResponsibility(s,'confirmRenewals',true);t.terms.salary=Math.ceil(c.salary*1.2);approveRenewals(s);assert.equal(t.stage,'agreed');
+ t.terms.salary=c.salary;
+ s.managerPlans??={approach:'Balanced',players:{},preferred:{},assistantSelection:true,assistantSubs:true,releaseAtExpiry:[]};
+ s.managerPlans.releaseAtExpiry.push(id);approveRenewals(s);assert.equal(t.stage,'agreed');
+ s.managerPlans.releaseAtExpiry=[];approveRenewals(s);assert.equal(t.stage,'decision');
+});
