@@ -1,3 +1,4 @@
+import {bookSchema} from './fieldbook.ts';
 import {richSkill} from './skill.ts';
 import {z} from 'zod';
 import type {Side,SimPlayer,Season} from './types.ts';
@@ -25,7 +26,7 @@ export const STRIKES={
 export type Strike=keyof typeof STRIKES;
 const strike=z.enum(['midfield','blindside','tip','screen','cross','exit','power']);
 const fields=Object.fromEntries(Object.entries(MENUS).map(([k,v])=>[k,z.enum(v as unknown as [string,...string[]])])) as {[K in keyof typeof MENUS]:z.ZodEnum<[typeof MENUS[K][number],...typeof MENUS[K][number][]]>};
-export const rugbySchema=z.object(fields).extend({tempo:z.number().int().min(0).max(2).optional(),risk:z.number().int().min(0).max(2).optional(),jobs:z.record(z.string().regex(/^(?:[0-9]|1[0-4])$/),z.enum(['Default','Carrier','Link','Support','Contest','Exit','Return'])).optional(),plays:z.array(strike).max(3).refine(v=>new Set(v).size===v.length,'Choose distinct plays')}).strict();
+export const rugbySchema=z.object(fields).extend({book:bookSchema.optional(),tempo:z.number().int().min(0).max(2).optional(),risk:z.number().int().min(0).max(2).optional(),jobs:z.record(z.string().regex(/^(?:[0-9]|1[0-4])$/),z.enum(['Default','Carrier','Link','Support','Contest','Exit','Return'])).optional(),plays:z.array(strike).max(3).refine(v=>new Set(v).size===v.length,'Choose distinct plays')}).strict();
 export type RugbyPlan=z.infer<typeof rugbySchema>;
 export const familiaritySchema=z.record(strike,z.number().finite().min(0).max(100));
 export const preparationSchema=z.object({familiarity:familiaritySchema,appliedKey:z.string().max(40).optional()}).strict();
