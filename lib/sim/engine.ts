@@ -124,6 +124,8 @@ function setPiece(m:GameMatch,side:number,kind:'lineouts'|'scrums',field:number)
  if(retained){t.stats[kind]++;let ps=active(m,side).filter(p=>kind==='scrums'?FORWARDS.includes(p.position):['hooker','lock','loose_forward'].includes(p.position));if(ps.length)pick(m,ps,p=>kind==='lineouts'&&p.position==='lock'?3:1).stats[kind]++;changePossession(m,side,field);if(advanced){t.launch=kind==='lineouts'?'lineout':'scrum';if(m.tacticalVersion===25)t.ballQuality=(kind==='lineouts'?rp.lineoutBall==='Quick':rp.scrum==='Quick release')?1:0;logTactic(t,kind);if(kind==='lineouts'){logTactic(t,'lineout_'+rp.lineoutTarget);if(rp.lineoutUse==='Maul'){const gain=clamp(3+(u.carrying-v.scrum)*.08-(dp.lineoutDefence==='Defend maul'?2:0),0,8);m.field=Math.min(98,m.field+gain);logTactic(t,'mauls');}else if(rp.lineoutBall==='Quick'){m.field=Math.min(98,m.field+2+(rp.lineoutSize==='Shortened'?1:0)-(dp.lineoutDefence==='Pressure halfback'?2:0));}event(m,side,'lineout_plan',`${rp.lineoutSize} lineout · ${rp.lineoutTarget.toLowerCase()} target · ${rp.throw.toLowerCase()} throw · ${rp.lineoutUse.toLowerCase()}, ${rp.lineoutBall.toLowerCase()} ball.`);}else{if(rp.scrum==='Eight-man pressure'){m.field=Math.min(98,m.field+clamp(2+(u.scrum-v.scrum)*.08,0,5));for(const forward of active(m,side).filter(p=>FORWARDS.includes(p.position)))forward.condition.fatigue=clamp(forward.condition.fatigue+.5,0,100);}if(rp.scrum==='Defensive survival')m.field=Math.max(5,m.field-1);if(rp.scrum==='Quick release')m.field=Math.min(98,m.field+1.5);event(m,side,'scrum_plan',`${rp.scrum} · ${rp.scrumLaunch.toLowerCase()}.`);if(rp.scrum==='Attack for penalty'&&random(m)<clamp(.10+(u.scrum-v.scrum)*.008,.025,.30)){const defenders=active(m,other),front=defenders.filter(p=>FORWARDS.includes(p.position));const offender=pick(m,front.length?front:defenders);add(m,other,offender,'penalties');event(m,side,'scrum_penalty',`${t.name} win a scrum penalty through sustained pressure.`,offender.id);takePenalty(m,side,true);return;}}}event(m,side,kind,`${t.name} secure their ${kind==='lineouts'?'lineout':'scrum'} and build again.`);}
  else{t.stats[kind==='lineouts'?'lineoutsLost':'scrumsLost']++;const winner=tackler(m,other);add(m,other,winner,'turnovers');changePossession(m,other,100-field);event(m,other,'set_piece_turnover',`${m.teams[other].name} disrupt the ${kind==='lineouts'?'lineout':'scrum'} and turn possession over.`,winner.id);}
 }
+// Delegation needs only the final rating. Keep this flag out of saves and RNG.
+const delegated=new WeakSet<GameMatch>();
 function updateRatings(m:GameMatch){for(const side of m.teams)for(const p of Object.values(side.players)){const s=p.stats;if(!s.minutes){s.rating=0;continue;}const norm=Math.max(30,s.minutes);const log=side.tacticalLog??{};
  const unit=['scrums','lineouts'].reduce((sum,k)=>{
   const count=(role:string)=>log[role+'_'+k+'_'+p.shirtNumber]??0;
@@ -142,19 +144,25 @@ export function substitute(m:GameMatch,side:number,outId:string,inId:string,role
  if(incoming.entered||incoming.injured||incoming.sentOff)return 'That replacement is unavailable.';
  if(!canCover(incoming,outgoing))return 'That replacement cannot cover this position under the current game rules.';
  t.lineup[index]=inId;t.bench=t.bench.filter(id=>id!==inId);t.used.push(outId);outgoing.left=true;incoming.entered=true;
+ for(const o of m.orders??[])if(o.side===side&&!o.result&&(o.out===outId||o.into===inId))o.result='Superseded at '+Math.floor(m.minute)+'′';
  incoming.playingPosition=outgoing.playingPosition??outgoing.position;const fit=suitability(incoming.position,incoming.playingPosition);if(fit.factor<1)event(m,side,'cover',`${incoming.name}: ${fit.label.toLowerCase()} cover. Positional execution is reduced; physical attributes are unchanged.`,inId);
  const jobs=handover(t,outId,inId,active(m,side).map(p=>p.id),rolePolicy);
  if(jobs.length)event(m,side,'role_handover',jobs.join(' · '),inId);
  event(m,side,'substitution',`${incoming.name} replaces ${outgoing.name}.`,inId);return null;
 }
 export function changeTactics(m:GameMatch,side:number,tactics:Tactics){if(m.finished)return;for(const v of Object.values(tactics))if(!Number.isInteger(v)||v<0||v>2)throw Error('Invalid tactical setting');if(m.tacticalVersion===25){const t=m.teams[side],next={...plan(t.rugby),tempo:tactics.tempo,risk:tactics.risk,attack:tactics.territory===2?'Kick pressure' as const:tactics.width===2?'Wide shape' as const:tactics.phaseStyle===0?'Forward power' as const:'Balanced phase play' as const};changeRugby(t,next);t.tactics=canonicalTactics(next);t.adjustment={minute:m.minute,before:{...t.tacticalLog}};t.lastAdviceMinute=m.minute;}else m.teams[side].tactics={...tactics};event(m,side,'tactics',`${m.teams[side].name} change their tactical approach.`);}
+import {runOrders} from './bench.ts';
 function autoSubs(m:GameMatch,side:number){
+ if(m.orders)runOrders(m,side,substitute);
  const t=m.teams[side];if((!t.autoManage&&!Object.keys(t.minuteLimits??{}).length)||m.minute>= (m.extraTime?100:80))return;
  const margin=t.stats.score-m.teams[1-side].stats.score,approach=t.approach??'Balanced';
  for(const out of t.lineup.map(id=>t.players[id])){
   if(m.live?.side===side&&(out.injured||(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes)&&!m.live.acknowledged?.includes(out.id))continue;
   if(out.sentOff||out.cardUntil>m.minute||out.stats.minutes<15&&!out.injured)continue;
-  const options=t.bench.map(id=>t.players[id]).filter(p=>!p.entered&&!p.injured&&!p.sentOff&&canCover(p,out)).sort((a,b)=>Number(b.position===out.position)-Number(a.position===out.position)||(b.overall-b.condition.fatigue*.3+Number(t.developmentIds?.includes(b.id))*(approach==='Development'?8:2))-(a.overall-a.condition.fatigue*.3+Number(t.developmentIds?.includes(a.id))*(approach==='Development'?8:2)));
+  const urgent=out.injured||(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes;
+  const reserved=(id:string)=>!urgent&&m.orders?.some(o=>o.side===side&&!o.result&&(o.into===id||o.out===id));
+  if(reserved(out.id))continue;
+  const options=t.bench.filter(id=>!reserved(id)).map(id=>t.players[id]).filter(p=>!p.entered&&!p.injured&&!p.sentOff&&canCover(p,out)).sort((a,b)=>Number(b.position===out.position)-Number(a.position===out.position)||(b.overall-b.condition.fatigue*.3+Number(t.developmentIds?.includes(b.id))*(approach==='Development'?8:2))-(a.overall-a.condition.fatigue*.3+Number(t.developmentIds?.includes(a.id))*(approach==='Development'?8:2)));
   const promised=t.autoManage&&m.minute>=54&&m.minute<61&&t.bench.length>2
    ?options.find(p=>t.opportunities?.includes(p.id)&&p.position===(out.playingPosition??out.position)&&(t.minuteLimits?.[p.id]??80)>=20):undefined;
   const incoming=promised??options[0];if(!incoming)continue;
@@ -300,11 +308,13 @@ function resolveAction(m:GameMatch){
   if(random(m)<clamp(CONFIG.tryFinish+diff*(m.cohesionVersion===1?COHESION_RULES.tryDifferential:.005)+(p.rich?(richSkill(support??p,['finishing','composure'],'attack')-75)*.006:0),.30,.90)){const scorer=support??p;add(m,side,scorer,'tries');t.stats.score+=5;if(support)add(m,side,p,'assists');else if(launch)add(m,side,launch.passer,'assists');else if(random(m)<.59){const passer=pick(m,active(m,side).filter(q=>q.id!==p.id),q=>['scrum_half','fly_half'].includes(q.position)?3:1);add(m,side,passer,'assists');}event(m,side,'try',`TRY ${t.name.toUpperCase()}! ${scorer.name} finishes the move.`,scorer.id);kickGoal(m,side,true);changePossession(m,other,28);}
   else{event(m,other,'held_up',`${d.name} hold the ball up over the line and earn a goal-line drop-out.`);changePossession(m,side,52);}
  }else if(m.phase%6===0)event(m,side,'phases',`${t.name} build through ${m.phase} phases, ${Math.round(100-m.field)} metres from the line.${m.tacticalVersion===25?` ${t.ballQuality===1?'Quick':t.ballQuality===-1?'Slow':'Ordinary'} ball from the last carry.`:''}`,p.id);
- if(Math.floor(m.minute*4)!==Math.floor((m.minute-dt)*4))updateRatings(m);
+ if(!delegated.has(m)&&Math.floor(m.minute*4)!==Math.floor((m.minute-dt)*4))updateRatings(m);
  return m;
 }
 export function advanceMatch(m:GameMatch,phases=1){for(let i=0;i<phases&&!m.finished&&!m.pendingPenalty;i++){const wasHalf=m.halftime;advancePhase(m);if(m.intelligence&&!wasHalf&&m.halftime)break;}return m;}
-export function instantResult(m:GameMatch){const live=m.live;delete m.live;const control=m.penaltyControl;delete m.penaltyControl;if(m.pendingPenalty)resolvePenalty(m,'Game plan');for(const t of m.teams){t.autoManage=true;t.autoHalfTime=true;}let guard=0;while(!m.finished&&guard++<1500)advancePhase(m);if(!m.finished)throw Error('Match engine failed to finish.');if(control)m.penaltyControl=control;if(live){m.live=live;delete live.pause;delete live.clock;}return m;}
+export function instantResult(m:GameMatch){const live=m.live;delete m.live;const control=m.penaltyControl;delete m.penaltyControl;if(m.pendingPenalty)resolvePenalty(m,'Game plan');for(const t of m.teams){t.autoManage=true;t.autoHalfTime=true;}let guard=0;delegated.add(m);
+ try{while(!m.finished&&guard++<1500)advancePhase(m)}finally{delegated.delete(m)}
+ if(!m.finished)throw Error('Match engine failed to finish.');if(control)m.penaltyControl=control;if(live){m.live=live;delete live.pause;delete live.clock;}return m;}
 // User quick simulation preserves decision stops; background simulation delegates.
 export function simulateManagedMatch(m:GameMatch){const live=m.live;delete m.live;for(let i=0;i<2;i++){m.teams[i].autoManage=true;if(i!==m.penaltyControl?.side)m.teams[i].autoHalfTime=true;}let guard=0;while(!m.finished&&!m.pendingPenalty&&guard++<1500)advancePhase(m);if(!m.finished&&!m.pendingPenalty)throw Error('Match engine failed to finish.');if(live){m.live=live;delete live.pause;delete live.clock;}return m;}
 export function observations(m:GameMatch):string[]{

@@ -8,3 +8,26 @@
 @media(max-width:1099px){.md-focus .md-match-grid{display:flex;flex-direction:column}.md-focus .md-centre{order:-1;width:100%}.md-focus .md-lineup{width:100%;max-height:450px;overflow-y:auto}}
 @media(prefers-reduced-motion:reduce){.md-marker{transition:none}}
 .md-live{grid-auto-rows:max-content}.md-bench{min-height:min-content}.md-bench-heading{position:static}
+
+.md-workspace .live-team-register th:nth-child(6){width:48px}
+.md-workspace .live-team-register th:nth-child(7){width:81px}
+.md-workspace .live-match-main>.inbox-filter-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px}
+.md-workspace .live-match-main>.inbox-filter-tabs button{padding:7px 8px;font-size:11px;flex:1}
+.rail85{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;font-size:12px;font-variant-numeric:tabular-nums;background:#101d2c;color:#dee8f4}
+.rail85 header,.rail85 article{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;border-bottom:1px solid #ffffff15;padding-bottom:7px}
+.rail85 header b:first-child,.rail85 button:not(.primary){color:#81dec5}
+.rail85 small,.rail85 label,.rail85 header span{font-size:11px;color:#afc2d6;margin:0;line-height:1.45}
+.pairs85{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.world-app .pairs85 :is(input,select),.world-app .live-replay select{width:100%;min-width:0;background:#19293b;color:white;border:1px solid #34485e;padding:8px;border-radius:4px;font-size:12px}
+.md-workspace .live-replay{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.rail85 table{width:100%;border-collapse:collapse}
+.rail85 :is(td,th){text-align:right;padding:6px 3px;border-bottom:1px solid #ffffff10;font-size:11px}
+.rail85 :is(td,th):nth-child(2){text-align:left}
+.rail85 tr[data-own=true]{color:#89f1ce;background:#163b39}
+.rail85 .cut85{border-top:1px dashed #ecc777}
+.bars85{display:flex;gap:2px}
+.bars85 button{flex:1;display:grid;justify-items:center;align-items:center;grid-template-rows:18px 40px 40px 18px 18px;background:#172739;border-radius:4px;padding:2px;font-size:11px}
+.bars85 button[aria-pressed=true]{outline:1px solid #84d4bd;background:#203b49}
+.bars85 i{align-self:end;width:65%;background:#6edbc0}
+.bars85 i+i{align-self:start;background:#efb07b}
+.bars85 span:nth-child(4){color:#efb07b}

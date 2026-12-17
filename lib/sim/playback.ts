@@ -25,6 +25,6 @@ export function playbackSegment(match:GameMatch,detail:string,alerts:readonly st
  for(let n=0;n<100&&!next.finished&&!next.pendingPenalty&&!next.live?.pause;n++){from=structuredClone(next);const id=next.nextEventId;advancePlayback(next);
  const reason=alerts.length&&intervention(from,next,alerts);
  if(reason&&next.live)next.live.pause=reason;
- highlight=next.events.some(e=>e.id>=id&&(MATCH_HIGHLIGHTS.has(e.kind)||detail==='Extended'&&['linebreak','club_launch'].includes(e.kind)));if(highlight||detail==='Full match'||next.minute>=until)break;}
+ highlight=next.events.some(e=>e.id>=id&&(MATCH_HIGHLIGHTS.has(e.kind)||detail==='Extended'&&['linebreak','club_launch','turnover','substitution'].includes(e.kind)));if(highlight||detail==='Full match'||next.minute>=until)break;}
  return {next,from,highlight:detail!=='SimCast'&&detail!=='Commentary'&&(highlight||detail==='Full match')};
 }
