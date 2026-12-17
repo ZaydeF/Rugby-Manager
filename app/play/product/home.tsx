@@ -1,14 +1,16 @@
-import {ranked} from '@/lib/world/schedule';
+import {race} from '@/lib/world/race11';
+import {brief,mustChoose} from '@/lib/world/manager';
+import {Form11,Stadium} from './press11';
 import {kitStyle} from '../team-kit';
 import {Week} from './week';
-import {useMemo} from 'react';
+import {useMemo,useState} from 'react';
 import type {Season} from '@/lib/sim/types';
 import {catalog,worldPlayers,availability,registration} from '@/lib/world/catalog';
 import {calendarDate,matchDue} from '@/lib/world/calendar';
 import {boardReport,ensurePulse,selectionDilemmas} from '@/lib/world/pulse';
 import {needsReply} from '@/lib/market/state';
 import {playerReadiness} from '@/lib/world/readiness';
-import {ActionQueue,MetricRow,StaffMessage} from './primitives';
+
 const club=(id:string)=>catalog.teams.find(t=>t.id===id)?.name??'Club';
 export default function ProductHome({s,navigate,onPlayer}:{s:Season;navigate:(tab:string)=>void;onPlayer:(id:string)=>void}){
  const model=useMemo(()=>{const date=calendarDate(s),p=ensurePulse(s),board=boardReport(s),next=s.fixtures.filter(f=>!f.result&&[f.home,f.away].includes(s.teamId)).sort((a,b)=>a.date.localeCompare(b.date))[0],all=worldPlayers(s),ids=all.filter(p=>registration(s,p.id,s.world!.primary)?.teamId===s.teamId).map(p=>p.id),days=next?Math.max(0,Math.ceil((Date.parse(next.date.slice(0,10))-Date.parse(date))/86400000)):null,threads=(s.market?.threads??[]).filter(t=>needsReply(s,t)),dilemmas=selectionDilemmas(s),ready=ids.filter(id=>availability(s,id)==='AVAILABLE'&&playerReadiness(s,id).ready).length;
@@ -23,34 +25,42 @@ export default function ProductHome({s,navigate,onPlayer}:{s:Season;navigate:(ta
  for(const t of threads.slice(0,2))actions.push({id:t.id,title:'Contract response requires your decision',detail:`${all.find(p=>p.id===t.playerId)?.name??'Player'} · ${Math.max(0,t.expires-(s.market?.day??0))} market days remaining`,route:'RecruitInbox',urgent:t.expires-(s.market?.day??0)<=1});
  for(const d of (s.world!.phase==='offseason'?[]:dilemmas).slice(0,2))actions.push({id:d.id+d.title,title:d.title,detail:d.text,player:d.id});
  const stories=[...p.stories].filter(x=>x.clubs.includes(s.teamId)||x.important).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
- return {date,board,next,days,actions:actions.slice(0,5),stories,ready,ids,form:s.standings.find(r=>r.id===s.teamId)?.form.slice(-5).join(' ')||'No matches played'};
+ return {date,board,next,days,actions:actions.sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)),stories,ready,ids,form:s.standings.find(r=>r.id===s.teamId)?.form.slice(-5).join(' ')||'No matches played'};
  },[s]);
  const f=model.next;
  const squad=new Map(worldPlayers(s).map(p=>[p.id,p]));
  const dates=s.fixtures.filter(g=>!g.result&&[g.home,g.away].includes(s.teamId)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
- return <div className="d-home">
- <section className="d-fixture">
- <header><span>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'} {f&&'  /  Round '+f.round}</span><b>{f?model.days===0?'MATCH DAY':model.days+' DAYS TO KICK-OFF':'OFFSEASON'}</b></header>
- {f?<><div className="d-duel">{[f.home,f.away].map((id,i)=><div key={id} style={kitStyle(id)}>
+ const [list,setList]=useState('Priorities'),[xi,setXi]=useState(false);
+ const table=race(s),m=s.world!.manager,b=m?brief(s):null;
+ const review=m?.history.find(h=>h.year===s.year);
+ const start=Math.max(0,Math.min(table.index-2,table.rows.length-5));
+ const off=s.world!.phase==='offseason',actions=[...model.actions];
+ if(off&&m&&!m.next&&!mustChoose(s))actions.unshift({id:'vacancies',title:'Coaching market open',detail:'Compare vacancies before the season changes',route:'Manager'});
+ if(mustChoose(s)||m?.warning&&!m.next&&!m.history.some(h=>h.year===s.year))actions.unshift({id:'manager',title:off?'Secure next season’s contract':'Board ultimatum',detail:off?'Choose a job before advancing to next season':m!.warning!,route:'Manager',urgent:true});
+ const leadership=s.careerIdentity?.setup.manager;
+ const last=s.fixtures.filter(x=>x.result&&[x.home,x.away].includes(s.teamId)).at(-1);
+ return <div className="desk11">
+ <div className="hero11">
+ <Stadium/>
+ <header>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'} · {f?f.round>(table.cut===6?16:10)?f.stage:'Round '+f.round:s.year}<b>{s.activeMatch?'Match in progress':f?model.days===0?'Match day':model.days+' days to kick-off':off?'Transfer window':'Season review'}</b></header>
+ {f?<div className="duel11">{[f.home,f.away].map((id,i)=><div key={id} style={kitStyle(id)}>
  <svg viewBox="0 0 110 100" aria-hidden="true"><path fill="var(--kit)" stroke="#ffffff55" d="M36 4 9 15 1 42 21 50 26 38 25 96 85 96 84 38 89 50 109 42 101 15 74 4Z"/><path d="M36 4 Q55 38 74 4M4 36L23 44M87 44L106 36" stroke="var(--kit-trim)" strokeWidth="6" fill="none"/><path fill="var(--kit-trim)" d="M63 29h11v9l-5 4-6-4z"/><path fill="#0002" d="M26 48 32 89 85 96H25Z"/></svg>
- <strong>{club(id)}</strong><small>{i?'Away':'Home'}</small></div>)}<i>V</i></div>
- <footer><span>{f.date.slice(0,10)} · {f.venue}</span><button onClick={()=>navigate(s.activeMatch?'Match':'Matchday')}>Match centre →</button></footer></>:<button onClick={()=>navigate('Legacy')}>Review the season →</button>}
- </section>
- <section className="d-league"><h2>Standings <button onClick={()=>navigate('Table')}>Full table ↗</button></h2>
- <div className="d-line"><small>#</small><small>Club</small><small>P</small><small>+/−</small><small>Pts</small></div>
- {ranked(s.standings).map((r,i)=><div key={r.id} className={'d-line '+(r.id===s.teamId?'is-own':'')}><span>{i+1}</span><strong style={kitStyle(r.id)}>{r.name}</strong><span>{r.played}</span><span>{r.for-r.against}</span><b>{r.points}</b></div>)}
- </section>
- <div className="d-week"><Week s={s} go={navigate}/></div>
- <section className="d-priority"><h2>Manager’s desk <button onClick={()=>navigate('Inbox')}>Inbox ↗</button></h2>
- <ActionQueue actions={model.actions.map(a=>({...a,action:()=>a.player?onPlayer(a.player):navigate(a.route??'Inbox')}))}/>
- <h2>Next fixtures <button onClick={()=>navigate('Schedule')}>Calendar ↗</button></h2>
- {dates.map(g=><button className="d-link" key={g.id} onClick={()=>navigate('Schedule')}><time>{g.date.slice(5,10)}</time>{club(g.home===s.teamId?g.away:g.home)}<small>{g.home===s.teamId?'Home':'Away'}</small></button>)}
- {model.stories.slice(0,2).map(x=><StaffMessage key={x.id} owner={x.category} date={x.date} title={x.title} onClick={()=>navigate('Inbox')}>{x.text}</StaffMessage>)}
- </section>
- <section className="d-sheet"><h2>Starting XV <button onClick={()=>navigate('Selection')}>Edit team ↗</button></h2>
- {s.selection.slice(0,15).map((id,i)=>{const p=squad.get(id);if(!p)return null;const r=playerReadiness(s,id);return <button key={i} className="d-link" onClick={()=>onPlayer(id)}><time>{i+1}</time>{p.name}<small className={r.ready?'d-positive':'d-warn'}>{availability(s,id)!=='AVAILABLE'?'Out':r.condition+'%'}</small></button>})}</section>
- <section className="d-board"><h2>Club targets</h2>
- <MetricRow label="Finish" value={'Top '+model.board.targetRank}/><MetricRow label="Board confidence" value={model.board.confidence+'%'}/><MetricRow label="Available & ready" value={model.ready+' / '+model.ids.length}/><MetricRow label="U23 minutes" value={Math.round(model.board.minutes)+' / '+model.board.target}/>
- <progress max={Math.max(1,model.board.target)} value={model.board.minutes}/><p>{model.board.supporters}</p><button className="secondary" onClick={()=>navigate('Depth')}>Review succession →</button></section>
- </div>;
+
+ <strong>{club(id)}</strong><Form11 form={table.rows.find(x=>x.id===id)?.form??[]}/></div>)}
+ <i>{s.activeMatch?s.activeMatch.teams.map(t=>t.stats.score).join(' : '):'VS'}</i></div>:<div className="end11"><strong>{club(s.teamId)}</strong>{table.status} · {table.row.wins} wins in {table.row.played} league matches</div>}
+ <footer>{f?new Date(f.date).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+'   /   '+f.venue:last?'Last result · '+last.result!.teams.map(t=>t.name+' '+t.stats.score).join(' – '):club(s.teamId)}
+ <button onClick={()=>navigate(s.activeMatch?'Match':f?'Matchday':'History')}>{s.activeMatch?'Resume match':f?'Match centre':'Season review'} →</button></footer></div>
+ <section className="sheet11 race11"><h3>Standings <button onClick={()=>navigate('Table')}>Full table ↗</button></h3>
+ {table.rows.slice(start,start+5).map((r,i)=><div key={r.id} style={kitStyle(r.id)} className={r.id===s.teamId?'mine11':''}><small>{start+i+1}</small><b>{r.name}</b><span>{r.played} P</span><strong>{r.points} pts</strong></div>)}
+ <button onClick={()=>navigate('Table')}>{table.status} →</button></section>
+ <div className="strip11"><Week s={s} go={navigate}/></div>
+ <section aria-label="Manager’s desk" className="sheet11 tasks11"><h3>{['Priorities','Fixtures','News'].map(x=><button key={x} aria-label={x==='Fixtures'?'Next fixtures':undefined} aria-pressed={list===x} onClick={()=>setList(x)}>{x}{x==='Priorities'?' · '+actions.length:''}</button>)}<button onClick={()=>navigate('Inbox')}>Inbox ↗</button></h3>
+ {list==='Priorities'?actions.length?actions.map(a=><button key={a.id} data-hot={a.urgent} onClick={()=>a.player?onPlayer(a.player):navigate(a.route??'Inbox')}>{a.title}<small>{a.detail}</small></button>):<p>No decisions due today.</p>:list==='Fixtures'?dates.length?dates.map(g=><button key={g.id} onClick={()=>navigate('Schedule')}>{club(g.home===s.teamId?g.away:g.home)} · {g.home===s.teamId?'Home':'Away'}<small>{g.date.slice(0,10)} · {g.venue}</small></button>):<p>No further fixtures scheduled.</p>:model.stories.length?model.stories.map(x=><button key={x.id} onClick={()=>x.players[0]&&squad.has(x.players[0])?onPlayer(x.players[0]):navigate('Inbox')}>{x.title}<small>{x.date} · {x.text}</small></button>):<p>No club news yet.</p>}</section>
+ <section className="sheet11 lineup11"><h3>{xi?'Replacements':'Starting XV'}<button onClick={()=>setXi(!xi)}>{xi?'Starting XV':'Bench'} ⇄</button><button onClick={()=>navigate('Selection')}>Edit ↗</button></h3>
+ <div>{s.selection.slice(xi?15:0,xi?23:15).map((id,i)=>{const p=squad.get(id),r=p&&playerReadiness(s,id);return <button key={i} title={p?.name} disabled={!p} onClick={()=>onPlayer(id)}><small>{i+(xi?16:1)}</small><span>{p?.name??'Unfilled'}</span><b title={r?(r.ready?'Ready':'Review readiness')+' · '+r.sharpness+'% sharp':undefined} data-risk={!r||!r.ready}>{!r?'—':availability(s,id)!=='AVAILABLE'?'Out':r.condition+'%'}</b></button>})}</div></section>
+ <section className="sheet11 board11"><h3>Club targets<button onClick={()=>navigate('Manager')}>Manager ↗</button></h3>
+ <strong>{leadership?.firstName} {leadership?.lastName}</strong>
+ <small>{m?m.skill+' · '+m.deal.end:'Open career · review contract'}</small>
+ {[['Board confidence',(review?.confidence??b?.confidence??model.board.confidence)+'%','Manager'],['League target','Top '+(b?.goal??model.board.targetRank),'Table'],['Available & ready',model.ready+' / '+model.ids.length,'Fitness'],['U23 minutes',Math.round(model.board.minutes)+' / '+model.board.target,'Depth']].map(([k,v,t])=><button key={k} onClick={()=>navigate(t)}>{k}<b>{v}</b></button>)}
+ <progress max={Math.max(1,model.board.target)} value={model.board.minutes}/></section></div>;
 }
