@@ -1,0 +1,584 @@
+[
+  {
+    "team": "1",
+    "seed": 173,
+    "rows": [
+      {
+        "fixture": "2026-SR-8",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 15\u201312 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.88072795779674
+      },
+      {
+        "fixture": "2026-SR-31",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 14\u201318 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.82289249118336
+      },
+      {
+        "fixture": "2026-SR-39",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 45\u201326 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.706685748007907
+      },
+      {
+        "fixture": "2026-SR-26",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 33\u201312 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.967916256017077
+      },
+      {
+        "fixture": "2026-SR-52",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 33\u20135 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.785196125869742
+      },
+      {
+        "fixture": "2026-SR-61",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 26\u201329 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.980628644253557
+      },
+      {
+        "fixture": "2026-SR-1",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 26\u201321 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.7875862223849
+      },
+      {
+        "fixture": "2026-SR-12",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 0\u201352 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.736370558025424
+      },
+      {
+        "fixture": "2026-SR-71",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 17\u201328 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.80935290289965
+      },
+      {
+        "fixture": "2026-SR-44",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 13\u20137 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.893715102142494
+      },
+      {
+        "fixture": "2026-SR-18",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 22\u201314 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.892962902250378
+      },
+      {
+        "fixture": "2026-SR-56",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201327 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.91402475500083
+      },
+      {
+        "fixture": "2026-SR-23",
+        "repairs": 0,
+        "decision": "Highlanders: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 15\u20137 \u00b7 Play the corners",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.731802859585763
+      },
+      {
+        "fixture": "2026-SR-64",
+        "repairs": 0,
+        "decision": "Highlanders: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 19\u201324 \u00b7 Chase a try",
+        "prospect": "163",
+        "booked": true,
+        "minutes": 25.841251507184964
+      }
+    ]
+  },
+  {
+    "team": "4",
+    "seed": 173,
+    "rows": [
+      {
+        "fixture": "2026-SR-33",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 28\u201326 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.508770807768077
+      },
+      {
+        "fixture": "2026-SR-43",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 17\u20137 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.941573169343876
+      },
+      {
+        "fixture": "2026-SR-28",
+        "repairs": 0,
+        "decision": "Queensland Reds: Balanced phase play, protect edges, posts at penalties. Closing plan \u00b7 level at 19\u201319 \u00b7 Take three",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.878811685466967
+      },
+      {
+        "fixture": "2026-SR-51",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 26\u201324 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.923728995802797
+      },
+      {
+        "fixture": "2026-SR-38",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 12\u20137 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.10197242842992
+      },
+      {
+        "fixture": "2026-SR-60",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 13\u20137 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.366997205303807
+      },
+      {
+        "fixture": "2026-SR-2",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 38\u20130 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.036430834108756
+      },
+      {
+        "fixture": "2026-SR-12",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 33\u201312 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.898492719770083
+      },
+      {
+        "fixture": "2026-SR-70",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 33\u201324 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 18.636364112996432
+      },
+      {
+        "fixture": "2026-SR-20",
+        "repairs": 0,
+        "decision": "Queensland Reds: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 5\u201328 \u00b7 Chase a try",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.44212188965327
+      },
+      {
+        "fixture": "2026-SR-58",
+        "repairs": 0,
+        "decision": "Queensland Reds: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201324 \u00b7 Chase a try",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.767462717911656
+      },
+      {
+        "fixture": "2026-SR-24",
+        "repairs": 0,
+        "decision": "Queensland Reds: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 15\u20135 \u00b7 Play the corners",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.979531233975806
+      },
+      {
+        "fixture": "2026-SR-67",
+        "repairs": 0,
+        "decision": "Queensland Reds: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 21\u201333 \u00b7 Chase a try",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.474675668471026
+      },
+      {
+        "fixture": "2026-SR-74",
+        "repairs": 0,
+        "decision": "Queensland Reds: Balanced phase play, protect edges, posts at penalties. Closing plan \u00b7 level at 24\u201324 \u00b7 Take three",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 25.86747180746319
+      },
+      {
+        "fixture": "2026-SR-final-17-1",
+        "repairs": 0,
+        "decision": "Queensland Reds: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 0\u201319 \u00b7 Chase a try",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.301868058514454
+      },
+      {
+        "fixture": "2026-SR-final-18-0",
+        "repairs": 0,
+        "decision": "Queensland Reds: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 7\u201320 \u00b7 Chase a try",
+        "prospect": "239",
+        "booked": true,
+        "minutes": 28.325307514117217
+      }
+    ]
+  },
+  {
+    "team": "5",
+    "seed": 173,
+    "rows": [
+      {
+        "fixture": "2026-SR-7",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 21\u201327 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.84166986135765
+      },
+      {
+        "fixture": "2026-SR-34",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 5\u201347 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.957227509498303
+      },
+      {
+        "fixture": "2026-SR-41",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 12\u201333 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.983707651897156
+      },
+      {
+        "fixture": "2026-SR-28",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 10\u201321 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.91668325921443
+      },
+      {
+        "fixture": "2026-SR-53",
+        "repairs": 0,
+        "decision": "Fijian Drua: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 14\u201312 \u00b7 Play the corners",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.929778488179828
+      },
+      {
+        "fixture": "2026-SR-36",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 24\u201332 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.8959550548244
+      },
+      {
+        "fixture": "2026-SR-3",
+        "repairs": 0,
+        "decision": "Fijian Drua: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 25\u201314 \u00b7 Play the corners",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.848729916606118
+      },
+      {
+        "fixture": "2026-SR-13",
+        "repairs": 0,
+        "decision": "Fijian Drua: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 22\u20137 \u00b7 Play the corners",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.737346851571917
+      },
+      {
+        "fixture": "2026-SR-72",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201332 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.966626066770395
+      },
+      {
+        "fixture": "2026-SR-47",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 21\u201331 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.804492506513654
+      },
+      {
+        "fixture": "2026-SR-56",
+        "repairs": 0,
+        "decision": "Fijian Drua: Kick pressure, drift, game state at penalties. Closing plan \u00b7 ahead at 24\u201312 \u00b7 Play the corners",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.730687635869987
+      },
+      {
+        "fixture": "2026-SR-22",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 19\u201332 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.852484594904062
+      },
+      {
+        "fixture": "2026-SR-65",
+        "repairs": 0,
+        "decision": "Fijian Drua: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 26\u20137 \u00b7 Play the corners",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.992362698569636
+      },
+      {
+        "fixture": "2026-SR-74",
+        "repairs": 0,
+        "decision": "Fijian Drua: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 19\u201354 \u00b7 Chase a try",
+        "prospect": "366",
+        "booked": true,
+        "minutes": 25.858418553642267
+      }
+    ]
+  },
+  {
+    "team": "6",
+    "seed": 173,
+    "rows": [
+      {
+        "fixture": "2026-SR-6",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 20\u201314 \u00b7 Play the corners",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.755254825071066
+      },
+      {
+        "fixture": "2026-SR-31",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 14\u201328 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.745868500435467
+      },
+      {
+        "fixture": "2026-SR-40",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 21\u201335 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.951907897222906
+      },
+      {
+        "fixture": "2026-SR-29",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201356 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.754671794027075
+      },
+      {
+        "fixture": "2026-SR-52",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 24\u201322 \u00b7 Play the corners",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 40
+      },
+      {
+        "fixture": "2026-SR-62",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 19\u201324 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.86561635215071
+      },
+      {
+        "fixture": "2026-SR-3",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 40\u201319 \u00b7 Play the corners",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.798120782040865
+      },
+      {
+        "fixture": "2026-SR-11",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 15\u201321 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.85034279019804
+      },
+      {
+        "fixture": "2026-SR-70",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 10\u201335 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.772907144729228
+      },
+      {
+        "fixture": "2026-SR-45",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 31\u201333 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 39.99999999999996
+      },
+      {
+        "fixture": "2026-SR-16",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 12\u201325 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.83932486832918
+      },
+      {
+        "fixture": "2026-SR-57",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201338 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.69393922711572
+      },
+      {
+        "fixture": "2026-SR-25",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 22\u201326 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.792113447885388
+      },
+      {
+        "fixture": "2026-SR-75",
+        "repairs": 0,
+        "decision": "Moana Pasifika: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 14\u201319 \u00b7 Chase a try",
+        "prospect": "392",
+        "booked": true,
+        "minutes": 25.887976804561188
+      }
+    ]
+  },
+  {
+    "team": "npc-9",
+    "seed": 173,
+    "rows": [
+      {
+        "fixture": "2026-NPC-1-5",
+        "repairs": 2,
+        "decision": "Otago: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 19\u201324 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 28.3148522469742
+      },
+      {
+        "fixture": "2026-NPC-2-5",
+        "repairs": 0,
+        "decision": "Otago: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 21\u201317 \u00b7 Play the corners",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 25.98297987716274
+      },
+      {
+        "fixture": "2026-NPC-3-6",
+        "repairs": 0,
+        "decision": "Otago: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 36\u201333 \u00b7 Play the corners",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 25.8623666894792
+      },
+      {
+        "fixture": "2026-NPC-4-3",
+        "repairs": 3,
+        "decision": "Otago: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 33\u201312 \u00b7 Play the corners",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 27.453760545926656
+      },
+      {
+        "fixture": "2026-NPC-5-1",
+        "repairs": 0,
+        "decision": "Otago: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 0\u201327 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 25.716334587850156
+      },
+      {
+        "fixture": "2026-NPC-6-3",
+        "repairs": 0,
+        "decision": "Otago: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 22\u201314 \u00b7 Play the corners",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 25.763793131127805
+      },
+      {
+        "fixture": "2026-NPC-7-3",
+        "repairs": 0,
+        "decision": "Otago: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 0\u201326 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 28.33164876320162
+      },
+      {
+        "fixture": "2026-NPC-8-2",
+        "repairs": 0,
+        "decision": "Otago: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 5\u201336 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 25.911791139155756
+      },
+      {
+        "fixture": "2026-NPC-9-1",
+        "repairs": 0,
+        "decision": "Otago: Wide shape, drift, corner at penalties. Closing plan \u00b7 behind at 14\u201324 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 18.389500632198896
+      },
+      {
+        "fixture": "2026-NPC-10-0",
+        "repairs": 1,
+        "decision": "Otago: Kick pressure, protect edges, game state at penalties. Closing plan \u00b7 ahead at 19\u201314 \u00b7 Play the corners",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 28.399304432516637
+      },
+      {
+        "fixture": "2026-NPC-final-11-1",
+        "repairs": 0,
+        "decision": "Otago: Wide shape, protect edges, corner at penalties. Closing plan \u00b7 behind at 12\u201326 \u00b7 Chase a try",
+        "prospect": "668",
+        "booked": true,
+        "minutes": 26.043247799638188
+      }
+    ]
+  }
+]
