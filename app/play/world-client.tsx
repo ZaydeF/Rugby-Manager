@@ -35,6 +35,7 @@ import {MatchReport,Scoreboard} from './ui';
 import PlayerStars from './stars';
 import {PlayingPlans} from './squad-controls';
 import type {SimUniverse} from '@/lib/sim/types';
+import {League} from './product/league';
 import {Combine} from './product/combine';
 import SchoolTrial from './world-school-trial';
 import XVAnnouncement from './world-xv-announcement';
@@ -113,6 +114,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {tab==='Tactics'&&<><RugbyWorkbench s={s} data={data!} mutate={mutate}/>{!s.activeMatch&&<PreMatchIntelligence s={s} onPlayer={setProfile}/>}</>}
  {tab==='Match'&&(s.activeMatch?<MatchdayLive s={s} mutate={mutate} onPlayer={setProfile} onTactics={()=>setTab('Tactics')} onFinish={()=>{void next();setTab('Home')}}/>:<p>No active match. Open Selection or Schedule.</p>)}
  {tab==='Schedule'&&<>{report?<><button onClick={()=>setReport(null)}>← Fixtures</button><MatchPulse s={s} m={report} onPlayer={setProfile} onClub={openClub}/><MatchReport m={report}/></>:<div className="panel">{s.fixtures.map(f=><button className="world-fixture" key={f.id} onClick={()=>{if(f.result)setReport(f.result);else if(f.round===s.round)setTab('Selection')}}><span>R{f.round} · {f.date.slice(0,10)}<small>{f.stage}{shieldChallenge(s,f)?' · Shield challenge':''}</small></span><b>{teamName(f.home)}</b><strong>{f.result?`${f.result.teams[0].stats.score} – ${f.result.teams[1].stats.score}`:'v'}</strong><b>{teamName(f.away)}</b></button>)}</div>}</>}
+ {tab==='World'&&<League s={s} mutate={mutate} open={setProfile} go={setTab}/>}
  {tab==='Table'&&<div className="panel"><table className="world-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>PD</th><th>Pts</th></tr></thead><tbody>{ranked(s.standings).map((r,i)=><tr key={r.id}><td>{i+1}</td><td><button onClick={()=>{setClub(r.id);setTab(w!.primary==='NPC'?'Union':'Club')}}>{r.name}</button></td><td>{r.played}</td><td>{r.wins}</td><td>{r.for-r.against}</td><td><b>{r.points}</b></td></tr>)}</tbody></table></div>}
  {tab==='Stats'&&<CompetitionHub s={s} onPlayer={setProfile} onClub={openClub} onReport={m=>{setReport(m);setTab('Schedule')}}/>}
  {['NPC Watch','Development'].includes(tab)&&<WorldPathway s={s} mutate={mutate} onPlayer={setProfile} onNavigate={setTab}/>}

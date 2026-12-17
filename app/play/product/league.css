@@ -1,0 +1,12 @@
+.league95 header,.league95 aside{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.league95 header{padding:8px 0 12px}
+.league95 header h2{margin:5px 0;font-size:20px}
+.league95 header select{width:auto;margin:0;font-size:12px;padding:7px 11px}
+.league95 aside{background:#142d38;border-left:3px solid #70ddbb;margin:12px 0;padding:12px 14px;gap:5px}
+.league95 label,.league95 aside button{font-size:12px;font-weight:600}
+.league95 aside button,.league95 tr[data-own=true]{color:#78e4c5}
+.league95 aside small{width:100%;margin:2px 0}
+.world-app .league95 .world-table td,.world-app .league95 .world-table th{height:34px;padding:5px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.league95 .world-table-wrap{max-height:calc(100dvh - 350px);min-height:180px;overflow:auto}
+.league95 .world-table th{position:sticky;top:0;background:#1b2b3f;z-index:1}
+.league95 .inbox-filter-tabs{flex-wrap:wrap}

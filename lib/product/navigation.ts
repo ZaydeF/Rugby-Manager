@@ -5,7 +5,7 @@ export const DEPARTMENTS=[
  {name:'Recruitment',route:'Recruitment',pages:[['Recruitment','Player search'],['Scouting','Scouting'],['RecruitInbox','Negotiations'],['Contracts','Club contracts']]},
  {name:'Development',route:'Development',pages:[['Development','Pathways'],['Youth','Development matches'],['Progress','Player progress'],['Intake','Academy intake'],['Projects','Academy projects']]},
  {name:'Training',route:'Coaching',pages:[['Coaching','Training'],['Fitness','Fitness & sharpness']]},
- {name:'Competition',route:'Table',pages:[['Table','Competition'],['Stats','Statistics'],['All Blacks','Representative']]},
+ {name:'Competition',route:'Table',pages:[['Table','Competition'],['World','Around the league'],['Stats','Statistics'],['All Blacks','Representative']]},
  {name:'Club',route:'Club',pages:[['Club','Club report'],['Legacy','Dynasty'],['History','Club history'],['Staff','Staff']]},
 ] as const;
 export function department(tab:string){const alias=tab==='NPC Watch'?'Development':tab==='Union'?'Club':tab==='Player'?'Squad':tab;return DEPARTMENTS.find(d=>d.pages.some(p=>p[0]===alias))??DEPARTMENTS[0];}
