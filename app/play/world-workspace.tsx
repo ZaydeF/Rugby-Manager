@@ -12,21 +12,19 @@ import {kitStyle} from './team-kit';
 const name=(id:string)=>catalog.teams.find(t=>t.id===id)?.name??'Club';
 export function ClubMark({id,large=false}:{id:string;large?:boolean}){const t=catalog.teams.find(t=>t.id===id);return <span className={`club-mark ${large?'large':''}`} style={kitStyle(id)} aria-hidden="true"><Shield/><b>{t?.abbr?.slice(0,3)??name(id).slice(0,3).toUpperCase()}</b></span>;}
 const groups=[
- ['Office',['Home','Inbox','Schedule','Manager']],
- ['Rugby',['Squad','Selection','Tactics','Fitness','Coaching','Staff']],
- ['Future',['Recruitment','Development','Depth','Legacy']],
- ['Competition',['Table','Stats','Club','All Blacks']]
+ ['Departments',['Home','Squad','Tactics','Coaching','Recruitment','Development','Table','Club']],
+ ['Shortcuts',['Inbox','Selection','Fitness','Staff','Depth','Legacy','All Blacks']]
 ] as const;
 const routes:Record<string,[string,typeof Mail]>={
  Home:['Overview',LayoutDashboard],Inbox:['Inbox',Mail],Schedule:['Calendar',CalendarDays],Manager:['Manager',Shield],
  Squad:['Squad',Users],Selection:['Team sheet',ClipboardList],Tactics:['Tactics',Goal],Fitness:['Medical',HeartPulse],
  Coaching:['Training',Activity],Staff:['Staff',Users],Recruitment:['Recruitment',Globe],Development:['Academy',GitBranch],
- Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Standings',Trophy],Stats:['Statistics',Activity],
+ Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Competition',Trophy],Stats:['Statistics',Activity],
  Club:['Club',Building2],'All Blacks':['International',Globe]
 };
 export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
- const active=tab==='Programme'?'Staff':tab==='Projects'?'Development':routes[tab]?tab:department(tab).route;
- return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>DYNASTY  /  07</small></div></div>
+ const active=groups.some(([,tabs])=>tabs.some(t=>t===tab))?tab:department(tab).route;
+ return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>FOUNDATIONS  /  7.2</small></div></div>
  <div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div>
  <nav className="product-primary-nav" aria-label="Career departments">{groups.map(([group,tabs])=><div key={group}><small>{group}</small>{tabs.map(t=>{
  const [label,Icon]=routes[t];return <button key={t} aria-current={active===t?'page':undefined} onClick={()=>navigate(t)}><Icon size={15}/>{label}</button>

@@ -117,3 +117,18 @@ svg.academy-face{display:block;width:32px;flex-shrink:0;border-radius:4px}
  .world-profile .profile-name{min-width:60%}
  .world-profile .profile-assessment{display:grid;grid-template-columns:auto auto;gap:5px 16px}
 }
+.world-app .club-inbox .inbox-message{padding:10px 12px}
+.world-app .club-inbox .message-detail-body{padding:16px 19px}
+.decision-rail{display:none}
+.selection-brief,.decision-rail{border:1px solid #2c4055;border-radius:5px;background:#101d2d;padding:16px}
+.selection-brief{margin:16px 0;border-left:3px solid var(--accent-club)}
+.selection-brief p,.decision-rail p{color:#aec0d4;font-size:12px;margin:5px 0 12px}
+.world-app .decision-rail button,.world-app .selection-brief button{display:block;width:100%;text-align:left;line-height:1.45;background:none;color:#cee0f4;border:0;border-radius:0;border-top:1px solid #2c4055;padding:10px 0;font-size:12px;white-space:normal}
+.world-app .decision-rail button:hover,.world-app .selection-brief button:hover{color:var(--accent-club)}
+.decision-rail button b{float:right;color:var(--accent-club)}
+.decision-rail h3{margin-top:8px;font-size:16px}
+.decision-rail h4{margin:22px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#90a8c0}
+@media(min-width:1260px){
+ .world-app .club-inbox .desk-columns{grid-template-columns:minmax(300px,30%) minmax(0,1fr) minmax(180px,20%);gap:10px}
+ .decision-rail{display:block;overflow:auto;min-height:0}
+}

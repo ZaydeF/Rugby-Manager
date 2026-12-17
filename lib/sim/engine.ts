@@ -53,9 +53,11 @@ function tryDropGoal(m:GameMatch,side:number){const t=m.teams[side],p=plan(t.rug
  const kicker=fieldKicker(m,side);logTactic(t,'drop_attempts');if(random(m)<clamp(.42+(skill(kicker,'kicking')-75)*.006-(100-m.field)*.004,.10,.78)){kicker.stats.dropGoals=(kicker.stats.dropGoals??0)+1;t.stats.dropGoals=(t.stats.dropGoals??0)+1;t.stats.score+=3;event(m,side,'drop_goal',`${kicker.name} lands a drop goal for three points.`,kicker.id);}else{add(m,side,kicker,'missedKicks');event(m,side,'drop_missed',`${kicker.name} misses the drop-goal attempt.`,kicker.id);}changePossession(m,1-side,28);return true;
 }
 function shouldKick(m:GameMatch,side:number){const p=plan(m.teams[side].rugby);if(m.field>88)return false;
+ // A good platform inside the opposing half favours retention over speculative kicks.
+ if(p.attack==='Kick pressure'&&m.field>=50&&p.attackingKick!=='Frequent'&&(m.teams[side].ballQuality??0)>=0)return false;
  if(m.field<35&&p.exit==='Long exits'&&m.phase>=2)return random(m)<.35;
  const urgency=m.teams[side].clubSystem?.plan.exitUrgency??2;
- const frequency=(p.attack==='Kick pressure'?1.8:1)*(p.kicking==='Territorial'?1.5:p.kicking==='Contestable'?1.25:1)*(p.box==='Frequent'?1.25:p.box==='Rare'?.8:1);
+ const frequency=(p.attack==='Kick pressure'?1.35:1)*(p.kicking==='Territorial'?1.5:p.kicking==='Contestable'?1.25:1)*(p.box==='Frequent'?1.25:p.box==='Rare'?.8:1);
  return m.phase>=(m.field<45?5-urgency:3)&&random(m)<(m.field>65?(p.attackingKick==='Frequent'?.12:p.attackingKick==='Rare'?.01:.045):.075*frequency);
 }
 function rugbyKick(m:GameMatch,side:number,forced?:'Cross-kick'|'Long exit'){const t=m.teams[side],other=1-side,r=plan(t.rugby),d=plan(m.teams[other].rugby),ps=active(m,side),u=personnel(ps),v=personnel(active(m,other));
@@ -68,14 +70,19 @@ function rugbyKick(m:GameMatch,side:number,forced?:'Cross-kick'|'Long exit'){con
  const specialist=m.tacticalVersion===25?ps.find(p=>jobAt(t,p)==='Exit'):undefined;const kicker=(box?ps.find(p=>p.position==='scrum_half'):specialist??ps.find(p=>p.id===t.tacticalKicker))??fieldKicker(m,side),quality=richSkill(kicker,['tactical_kicking','kicking_distance','decision_making'],'kicking'),kind=long?'Long exit':cross?'Cross-kick':box?'Box-kick':contest?'Contestable kick':'Territorial kick';
  if(leader){leader.condition.fatigue=clamp(leader.condition.fatigue+.35,0,100);logTactic(t,'system_chases');}if(cover)logTactic(m.teams[other],'system_cover_receipts');
  logTactic(t,kind);event(m,side,'rugby_kick',`${kicker.name}: ${kind.toLowerCase()}.${leader?' '+leader.name+' leads the chase.':''}`,kicker.id);
- const distance=long?35+(quality-65)*.15+random(m)*12:cross?12+random(m)*10:contest?20+random(m)*9:29+(quality-65)*.12+random(m)*13;
+ const distance=long?35+(quality-65)*.15+random(m)*12:cross?12+random(m)*10:contest?23+random(m)*9:29+(quality-65)*.12+random(m)*13;
  const landing=Math.min(98,m.field+distance);
+ // A well placed chase can force a hurried clearance even without a direct regain.
+ const pressure=contest&&!cross?clamp(.39+chaseEdge-coverEdge+(quality-v.cover)*.009+(d.backfield==='Deep cover'?-.09:0),.06,.5):0;
  if(contest||cross){if(m.tacticalVersion===25)logTactic(t,'contestable_attempts');const retention=clamp(chaseEdge-coverEdge+(cross?.29:.23)+(quality-70)*.004+(u.aerial-v.aerial)*.004+(d.backfield==='Deep cover'?-.05:d.backfield==='Chase pressure'?.045:0),.08,.57);
   if(random(m)<retention){logTactic(t,'kick_regains');m.field=landing;m.phase=0;t.transition=true;if(m.tacticalVersion===25){t.ballQuality=1;t.disrupted=true;}event(m,side,'kick_regain',`${t.name} reclaim the attacking kick and play on.`);return;}
  }
  if(!cross&&!contest&&random(m)<.67){setPiece(m,other,'lineouts',Math.max(8,100-landing));return;}
  changePossession(m,other,100-landing);logTactic(m.teams[other],'kick_receipts');
- const receiving=plan(m.teams[other].rugby);if(receiving.receipt==='Return kick'||receiving.receipt==='Balanced'&&m.field<30&&random(m)<.55){const back=cover??active(m,other).find(p=>p.id===m.teams[other].tacticalKicker)??fieldKicker(m,other);const metres=clamp(27+(richSkill(back,['tactical_kicking','kicking_distance'],'kicking')-70)*.18,18,40);logTactic(m.teams[other],'return_kicks');event(m,other,'return_kick',`${back.name} returns the kick to touch.`,back.id);setPiece(m,side,'lineouts',Math.max(8,100-m.field-metres));}
+ const receiving=plan(m.teams[other].rugby);
+ const hurried=pressure>0&&m.field<55&&random(m)<pressure;
+ if(hurried)logTactic(t,'forced_clearances');
+ if(hurried||receiving.receipt==='Return kick'||receiving.receipt==='Balanced'&&m.field<30&&random(m)<.55){const back=cover??active(m,other).find(p=>p.id===m.teams[other].tacticalKicker)??fieldKicker(m,other);const metres=clamp((hurried?17:27)+(richSkill(back,['tactical_kicking','kicking_distance'],'kicking')-70)*.18,18,40);logTactic(m.teams[other],'return_kicks');event(m,other,'return_kick',`${back.name} ${hurried?'clears under chase pressure':'returns the kick to touch'}.`,back.id);setPiece(m,side,'lineouts',Math.max(8,100-m.field-metres));}
  else{m.teams[other].transition=true;logTactic(m.teams[other],'counterattacks');const room=clamp(4-width*.55+(cover?clamp((systemSkill(cover,'cover')-67)*.055,-1.5,1.5):0)-chaseEdge*12+(v.handling-u.cover)*.08-(r.backfield==='Deep cover'?2:r.backfield==='Chase pressure'? -2:0),0,9);m.field=Math.min(98,m.field+room);event(m,other,'counterattack',`${m.teams[other].name} keep the ball and counterattack.`);}
 }
 function executeStrike(m:GameMatch,side:number){const t=m.teams[side],r=plan(t.rugby),empty={gain:0,breaks:0,ended:false};
@@ -94,11 +101,24 @@ function setPiece(m:GameMatch,side:number,kind:'lineouts'|'scrums',field:number)
  // Never award a scrum shove/penalty against a side unable to contest safely.
  if(kind==='scrums'&&m.teams.some(t=>t.lineup.slice(0,3).some(id=>t.players[id]?.playingPosition))&&[0,1].some(n=>m.teams[n].lineup.slice(0,3).some((id,i)=>{const p=m.teams[n].players[id];return !p||p.injured||p.sentOff||p.cardUntil>m.minute||p.position!==(i===1?'hooker':'prop')}))){t.stats.scrums++;if(m.intelligence)logTactic(t,'scrums_attempts');changePossession(m,side,field);t.launch='scrum';event(m,side,'uncontested_scrum',`${t.name} retain an uncontested scrum: a qualified front row is unavailable.`);return;}
  if(m.intelligence){logTactic(t,kind+'_attempts');if(kind==='lineouts')logTactic(t,'throw_'+plan(t.rugby).throw);}const diff=strength(m,side,'set_piece','forwards')-strength(m,other,'set_piece','forwards');const rp=plan(t.rugby),dp=plan(m.teams[other].rugby),u=personnel(active(m,side)),v=personnel(active(m,other));const advanced=m.rugbyVersion===2;const unit=(n:number)=>{const ps=active(m,n).filter(p=>kind==='scrums'?['prop','hooker'].includes(p.position):['hooker','lock'].includes(p.position));return ps.reduce((v,p)=>v+richSkill(p,kind==='scrums'?['scrum','strength']:p.position==='hooker'?['throwing','composure']:['lineout','aerial'],'set_piece'),0)/Math.max(1,ps.length)};const richEdge=active(m,side).some(p=>p.rich)?clamp((unit(side)-unit(other))*.002,-.12,.12):0;const retained=random(m)<clamp(richEdge+(advanced?(kind==='lineouts'?lineoutOdds(rp,dp,u,v):scrumOdds(rp,u,v)):clamp(.86+diff*.003,.63,.98)),.55,.98);
+ // Credit the active unit, not just a random recipient of a team statistic.
+ for(const n of [side,other]){
+  const group=active(m,n).filter(p=>kind==='scrums'?['prop','hooker'].includes(p.position):['hooker','lock'].includes(p.position));
+  for(const p of group)if(p.shirtNumber){
+   const key=(n===side?(retained?'held':'lost'):(retained?'defended':'stolen'))+'_'+kind+'_'+p.shirtNumber;
+   logTactic(m.teams[n],key);
+  }
+ }
  if(kind==='lineouts'&&t.tacticalLog?.throwLedger===1){if(retained)logTactic(t,'throw_pending');else logTactic(t,'reason_lost');}
  if(retained){t.stats[kind]++;let ps=active(m,side).filter(p=>kind==='scrums'?FORWARDS.includes(p.position):['hooker','lock','loose_forward'].includes(p.position));if(ps.length)pick(m,ps,p=>kind==='lineouts'&&p.position==='lock'?3:1).stats[kind]++;changePossession(m,side,field);if(advanced){t.launch=kind==='lineouts'?'lineout':'scrum';if(m.tacticalVersion===25)t.ballQuality=(kind==='lineouts'?rp.lineoutBall==='Quick':rp.scrum==='Quick release')?1:0;logTactic(t,kind);if(kind==='lineouts'){logTactic(t,'lineout_'+rp.lineoutTarget);if(rp.lineoutUse==='Maul'){const gain=clamp(3+(u.carrying-v.scrum)*.08-(dp.lineoutDefence==='Defend maul'?2:0),0,8);m.field=Math.min(98,m.field+gain);logTactic(t,'mauls');}else if(rp.lineoutBall==='Quick'){m.field=Math.min(98,m.field+2+(rp.lineoutSize==='Shortened'?1:0)-(dp.lineoutDefence==='Pressure halfback'?2:0));}event(m,side,'lineout_plan',`${rp.lineoutSize} lineout · ${rp.lineoutTarget.toLowerCase()} target · ${rp.throw.toLowerCase()} throw · ${rp.lineoutUse.toLowerCase()}, ${rp.lineoutBall.toLowerCase()} ball.`);}else{if(rp.scrum==='Eight-man pressure'){m.field=Math.min(98,m.field+clamp(2+(u.scrum-v.scrum)*.08,0,5));for(const forward of active(m,side).filter(p=>FORWARDS.includes(p.position)))forward.condition.fatigue=clamp(forward.condition.fatigue+.5,0,100);}if(rp.scrum==='Defensive survival')m.field=Math.max(5,m.field-1);if(rp.scrum==='Quick release')m.field=Math.min(98,m.field+1.5);event(m,side,'scrum_plan',`${rp.scrum} · ${rp.scrumLaunch.toLowerCase()}.`);if(rp.scrum==='Attack for penalty'&&random(m)<clamp(.10+(u.scrum-v.scrum)*.008,.025,.30)){const defenders=active(m,other),front=defenders.filter(p=>FORWARDS.includes(p.position));const offender=pick(m,front.length?front:defenders);add(m,other,offender,'penalties');event(m,side,'scrum_penalty',`${t.name} win a scrum penalty through sustained pressure.`,offender.id);takePenalty(m,side,true);return;}}}event(m,side,kind,`${t.name} secure their ${kind==='lineouts'?'lineout':'scrum'} and build again.`);}
  else{t.stats[kind==='lineouts'?'lineoutsLost':'scrumsLost']++;const winner=tackler(m,other);add(m,other,winner,'turnovers');changePossession(m,other,100-field);event(m,other,'set_piece_turnover',`${m.teams[other].name} disrupt the ${kind==='lineouts'?'lineout':'scrum'} and turn possession over.`,winner.id);}
 }
-function updateRatings(m:GameMatch){for(const side of m.teams)for(const p of Object.values(side.players)){const s=p.stats;if(!s.minutes){s.rating=0;continue;}const norm=Math.max(30,s.minutes);const contribution=s.tries*.82+s.assists*.5+s.turnovers*.3+s.linebreaks*.17+s.metres*.003+s.tackles*.016+s.conversions*.055+s.penaltyGoals*.1+(s.dropGoals??0)*.25-s.penalties*.2-s.errors*.16-s.missedTackles*.06-s.yellow*.5-s.red*1.1;const result=side.stats.score>m.teams.find(t=>t!==side)!.stats.score ? .15 : -.05;s.rating=Number(clamp(6.1+contribution*65/norm+result,3,10).toFixed(1));}}
+function updateRatings(m:GameMatch){for(const side of m.teams)for(const p of Object.values(side.players)){const s=p.stats;if(!s.minutes){s.rating=0;continue;}const norm=Math.max(30,s.minutes);const log=side.tacticalLog??{};
+ const unit=['scrums','lineouts'].reduce((sum,k)=>{
+  const count=(role:string)=>log[role+'_'+k+'_'+p.shirtNumber]??0;
+  return sum+count('held')*.028+count('stolen')*.095-count('lost')*.11;
+ },0);
+ const contribution=clamp(unit,-.4,.45)+s.tries*.82+s.assists*.5+s.turnovers*.3+s.linebreaks*.17+s.metres*.003+s.tackles*.016+s.conversions*.055+s.penaltyGoals*.1+(s.dropGoals??0)*.25-s.penalties*.2-s.errors*.16-s.missedTackles*.06-s.yellow*.5-s.red*1.1;const result=side.stats.score>m.teams.find(t=>t!==side)!.stats.score ? .15 : -.05;s.rating=Number(clamp(6.1+contribution*65/norm+result,3,10).toFixed(1));}}
 export function createMatch(id:string,seed:number,home:Side,away:Side,knockout=false):GameMatch{
  const m:GameMatch={tacticalVersion:25,rugbyVersion:2,id,seed,rng:seed>>>0,minute:0,phase:0,field:28,possession:0,teams:[home,away],events:[],finished:false,halftime:false,knockout,extraTime:false,winner:null,decider:null,nextEventId:1};
  for(const t of m.teams){t.rugby??=aiRugby(t.lineup.map(id=>t.players[id]));t.familiarity??=Object.fromEntries(t.rugby.plays.map(id=>[id,55]));t.tacticalLog??={};if(m.tacticalVersion===25){t.tactics=canonicalTactics(t.rugby,t.tactics);t.ballQuality=0;t.disrupted=false;if(!t.rugby.jobs&&t.autoHalfTime){t.rugby.jobs={};for(const [slot,p] of t.lineup.map((id,i)=>[i,t.players[id]] as const)){if(p.position==='loose_forward')t.rugby.jobs[String(slot)]=eventSkill(p,'impact')>eventSkill(p,'work_rate')?'Carrier':'Support';if(p.position==='fly_half')t.rugby.jobs[String(slot)]='Link';}}}}
@@ -202,6 +222,15 @@ function resolvePhase(m:GameMatch){
   if(m.field>=60&&random(m)<(close?.48:.12+.06*tac.territory)){kickGoal(m,side,false);changePossession(m,other,28);}else setPiece(m,side,'lineouts',Math.min(92,m.field+24));return m;
  }
  if(!launch&&m.tacticalVersion===25&&shouldKick(m,side)){rugbyKick(m,side);return m;}
+ // Committing the pack to successive carries leaves fewer options once the defence sets.
+ if(advanced&&rp.attack==='Counterattack'&&!transition&&m.phase>=3){
+  effects.error*=1.09;
+  effects.turnover*=1.06;
+ }
+ if(advanced&&rp.attack==='Forward power'&&m.phase>=4&&!transition){
+  effects.gain-=Math.min(.6,(m.phase-3)*.10);
+  logTactic(t,'repeat_power');
+ }
  const p=launch?.carrier??carrier(m,side);
  if(launch){
   const system=t.clubSystem!;const readKey='system_read_'+system.plan.shape;logTactic(t,'system_launches');

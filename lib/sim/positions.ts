@@ -25,3 +25,24 @@ export function positionalPenalty(p:{position:string;playingPosition?:string},ke
  if(['pace','acceleration','agility','strength','power','stamina','engine','impact'].includes(key))return 0;
  return (1-fit.factor)*100*(key==='decision_making'||key==='defensive_positioning'?1.15:.8);
 }
+
+// A coaching inference from skills, never a claim of real front-row certification.
+const profiles:Record<number,string[]>={
+ 0:['scrum','work_rate','agility','discipline'],2:['scrum','scrum','power','strength'],
+ 5:['tackling','strength','lineout','work_rate'],6:['breakdown','breakdown','work_rate','agility'],
+ 7:['carrying','power','handling','support_play'],
+ 10:['pace','finishing','acceleration','evasion'],11:['passing','carrying','power','handling'],
+ 12:['pace','tackling','decision_making','acceleration'],14:['aerial','tactical_kicking','decision_making','pace']
+};
+type Candidate={position:string;rich?:Record<string,number>};
+export function specialist(p:Candidate,slot:number){
+ const i=slot===13?10:slot===16?0:slot===17?2:slot;
+ if(!p.rich||!profiles[i]||SLOTS[i][1]!==p.position)return null;
+ const rate=(n:number)=>profiles[n].reduce((a,k)=>a+(p.rich![k]??50),0)/profiles[n].length;
+ const options=Object.keys(profiles).map(Number).filter(n=>SLOTS[n][1]===p.position);
+ const top=Math.max(...options.map(rate)),gap=top-rate(i);
+ return {label:gap<=2?'Preferred':gap<=7?'Capable':'Cover',gap,bonus:Math.max(-4,Math.min(4,(rate(i)-options.reduce((a,n)=>a+rate(n),0)/options.length)*.5))};
+}
+export function preferredRoles(p:Candidate){
+ return Object.keys(profiles).map(Number).filter(n=>specialist(p,n)?.label==='Preferred').map(n=>n===10?'Wing':SLOTS[n][0]);
+}

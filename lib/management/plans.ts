@@ -4,6 +4,7 @@ import type {Season,SimUniverse} from '../sim/types.ts';
 import {careerUniverse,payroll,formSummary} from './state.ts';
 import {reserved} from '../market/engine.ts';
 import {matchInstructions} from './advice.ts';
+import {specialist} from '../sim/positions.ts';
 import {autoSelect,fits,selectionScore,freshCondition} from '../sim/selection.ts';
 export type PlayingPlan={role:'Key starter'|'Rotation'|'Developing prospect'|'Depth';position:string;minutes:number;usage:'Balanced'|'Start easier fixtures'|'Regular bench'};
 export type ManagerPlans={training?:import('./preparation.ts').Training;savedTactics?:import('../sim/types.ts').Tactics;nextMatch?:{fixtureId:string;players:Record<string,'start'|'bench'|'rest'>};approach:'Strongest result'|'Balanced'|'Development';assistantSelection:boolean;assistantSubs:boolean;players:Record<string,PlayingPlan>;preferred:Record<string,{starter:string;backup:string}>;releaseAtExpiry:string[]};
@@ -20,7 +21,7 @@ export function plannedSelection(s:Season,data:SimUniverse,opponent?:string,base
   const candidates=squad.filter(p=>!used.has(p.player_id)&&p.position===squad.find(q=>q.player_id===fallback)?.position&&fits(p,slot,s.benchSplit)&&slotSuitability(p.position,slot,s.benchSplit).factor===1&&!p.unavailable&&!s.condition[p.player_id]?.injuryWeeks);
   candidates.sort((a,b)=>score(b,slot)-score(a,slot)||a.player_id.localeCompare(b.player_id));const id=candidates[0]?.player_id??(!used.has(fallback)?fallback:'');used.add(id);return id;
  });
- function score(p:typeof squad[number],slot:number){const c=s.condition[p.player_id]??freshCondition(),plan=cfg.players[p.player_id];let n=selectionScore(p,c)-c.fatigue*.15-(1-slotSuitability(p.position,slot,s.benchSplit).factor)*100;if(base?.[slot]===p.player_id)n+=30;const instruction=instructions[p.player_id];if(instruction==='rest')n-=10000;if(instruction==='bench')n+=slot<15?-1000:1000;if(instruction==='start')n+=slot<15?2000:-500;if(slot===18&&p.position==='lock'||slot===19&&p.position==='loose_forward')n+=100;
+ function score(p:typeof squad[number],slot:number){const c=s.condition[p.player_id]??freshCondition(),plan=cfg.players[p.player_id];let n=(specialist(p,slot)?.bonus??0)+selectionScore(p,c)-c.fatigue*.15-(1-slotSuitability(p.position,slot,s.benchSplit).factor)*100;if(base?.[slot]===p.player_id)n+=30;const instruction=instructions[p.player_id];if(instruction==='rest')n-=10000;if(instruction==='bench')n+=slot<15?-1000:1000;if(instruction==='start')n+=slot<15?2000:-500;if(slot===18&&p.position==='lock'||slot===19&&p.position==='loose_forward')n+=100;
   const pref=cfg.preferred[String(slot)];if(pref?.starter===p.player_id)n+=7;if(pref?.backup===p.player_id)n+=2;
   if(!instruction){const path=getPathway(s,p.player_id).pathway;if(path==='Rest')n-=10000;else if(path==='U21 priority'&&youthMember(s,p.player_id,s.teamId))n-=500;else if(path==='Managed transition')n+=slot>=15?5:-2;}
   if(slot>=15&&Object.values(cfg.preferred).some(x=>x.backup===p.player_id))n+=4;

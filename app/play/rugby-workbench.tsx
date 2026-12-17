@@ -1,4 +1,6 @@
 'use client';
+import {currentFixture} from '@/lib/sim/career';
+import {autoSelect} from '@/lib/sim/selection';
 import {TacticalPulse,Opponent25,PlanHistory25} from './tactical-feedback';
 import {canonicalTactics,IDENTITIES,identity} from '@/lib/sim/tactics25';
 import {useState} from 'react';
@@ -19,6 +21,12 @@ export default function RugbyWorkbench({s,data,mutate}:{s:Season;data:Universe;m
  const [tab,setTab]=usePreference('tactics-tab','Attack'),[storage,setStorage]=useState(''),m=s.activeMatch,side=m?.teams.findIndex(t=>t.id===s.teamId)??-1,p=plan(m&&side>=0?m.teams[side].rugby:s.rugbyPlan),disabled=!!m&&(m.finished||m.rugbyVersion!==2);
  const live=careerUniverse(s,data),selected=live.players.filter(x=>s.selection.includes(x.player_id));
  const ps=m&&side>=0?active(m,side):selected.filter(x=>s.selection.slice(0,15).includes(x.player_id)).map(x=>({overall:x.overall,rich:x.rich,attributes:x.attributes,condition:s.condition[x.player_id],position:x.position})) as Parameters<typeof personnel>[0];
+ const fixture=currentFixture(s),opponent=fixture?.home===s.teamId?fixture.away:fixture?.home;
+ const pool=live.players.filter(x=>x.squad_id===opponent);
+ const forecast=m&&side>=0?active(m,1-side):autoSelect(pool,s.condition).slice(0,15).flatMap(id=>{
+  const x=pool.find(p=>p.player_id===id);return x?[{overall:x.overall,attributes:x.attributes,rich:x.rich,position:x.position,condition:s.condition[id]}]:[];
+ }) as Parameters<typeof personnel>[0];
+ const rival=forecast.length===15||m&&side>=0?personnel(forecast):null;
  const u=personnel(ps),grade=(v:number)=>v>=80?'Strong':v>=70?'Competitive':v>=60?'Developing':'Vulnerable';
  function apply(next:RugbyPlan){mutate(n=>{n.rugbyPlan=structuredClone(next);n.tactics=canonicalTactics(next,n.tactics);if(n.activeMatch)updateRugby(n.activeMatch,side,next);});}
  function field(k:keyof typeof MENUS,v:string){const next={...p,[k]:v};apply(next as RugbyPlan);}
@@ -29,7 +37,10 @@ export default function RugbyWorkbench({s,data,mutate}:{s:Season;data:Universe;m
  <div className="plan25-diagram" aria-label="Schematic phase sequence, not live player tracking"><b>{p.attack==='Forward power'?'Carry through contact':p.attack==='Kick pressure'?'Kick and chase':'Build a platform'}</b><span>→</span><b>{p.ruck==='Heavy'?'Secure with support':'Read possession quality'}</b><span>→</span><b>{p.zone==='Edges'?'Release to the edges':'Take the available option'}</b></div>
  <div className="plan25-storage"><button className="secondary" disabled={disabled} onClick={()=>{mutate(n=>{n.primaryRugby=structuredClone(p)});setStorage('Primary plan saved.')}}>Save primary</button><button className="secondary" disabled={disabled||!s.primaryRugby} onClick={()=>{apply(structuredClone(s.primaryRugby!));setStorage('Primary plan applied; selected players unchanged.')}}>Apply primary</button><button className="secondary" disabled={disabled} onClick={()=>{mutate(n=>{n.savedRugby=structuredClone(p)});setStorage('Alternative saved.')}}>Save alternative</button><button className="secondary" disabled={disabled||!s.savedRugby} onClick={()=>{apply(structuredClone(s.savedRugby!));setStorage('Alternative applied; selected players unchanged.')}}>Apply alternative</button></div><p role="status" className="small-note">{storage||'Saved plans include slot jobs, not a fixed XV. Only strike plays gain preparation familiarity.'}</p>{s.savedRugby&&<p className="small-note">Alternative differs in: {Object.keys(p).filter(k=>JSON.stringify(p[k as keyof RugbyPlan])!==JSON.stringify(s.savedRugby![k as keyof RugbyPlan])).join(', ')||'no settings'}.</p>}
  {!m&&<Opponent25 s={s} data={data}/>}
- <div className="rugby-units">{([['Scrum',u.scrum],['Lineout',u.lineout],['Power',u.carrying],['Handling',u.handling],['Front-five mobility',u.mobility],['Back-row contest',u.jackal]] as [string,number][]).map(([label,value])=><div key={label}><span>{label}</span><b>{grade(value)}</b></div>)}</div>
+ <div className="rugby-units">{([['Scrum','scrum'],['Lineout','lineout'],['Power','carrying'],['Handling','handling'],['Front-five mobility','mobility'],['Back-row contest','jackal']] as const).map(([label,k])=>{
+ const gap=rival?Math.round(u[k]-rival[k]):null;
+ return <div key={k}><span>{label}</span><b style={{color:gap===null||Math.abs(gap)<3?'#b9c9dc':gap>0?'#74ead1':'#ffb980'}}>{gap===null?grade(u[k]):Math.abs(gap)<3?'Even':gap>0?'Advantage':'Exposed'}</b>{rival&&<small>{Math.round(u[k])} vs {Math.round(rival[k])}</small>}</div>})}</div>
+ {rival&&<small className="small-note">Unit comparison · your XV vs {m?'current opposition':'projected opposition'} · within two points is even.</small>}
  <p className="selection-explainer">Unit assessments use available skills and roles, including freshness. Physical height is not recorded; aerial assessments are provisional skill estimates. No chemistry bonus applies.</p>
  {m?.rugbyVersion!==2&&m&&<p className="selection-explainer">This match keeps its original engine. Detailed plans become available at the next fixture.</p>}
  <Tabs value={tab} onValueChange={setTab}><TabsList className="management-tabs">{[...Object.keys(GROUPS),'Strike plays'].map(key=><TabsTrigger key={key} value={key}>{key}</TabsTrigger>)}</TabsList></Tabs>

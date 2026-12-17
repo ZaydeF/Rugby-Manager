@@ -54,14 +54,14 @@ export function aiRugby(players:SimPlayer[]):RugbyPlan{const u=personnel(players
 export type Units=ReturnType<typeof personnel>;
 export function tacticalEffects(p:RugbyPlan,d:RugbyPlan,u:Units,v:Units,field:number,tempo:number){
  let gain=0,breaks=0,error=1,turnover=1,fatigue=1;
- if(p.attack==='Forward power'){gain+=(u.carrying-v.defence)*.025+.15;breaks-=.008;error*=.86;fatigue+=.07;}
+ if(p.attack==='Forward power'){gain+=(u.carrying-v.defence)*.025+.06;breaks-=.008;error*=.94;fatigue+=.07;}
  if(p.attack==='Wide shape'){breaks+=(u.handling-v.cover)*.0008+.006;error*=1.14;}
  if(p.attack==='Out the back'){breaks+=(u.handling-v.defence)*.001+.009;error*=1.23;gain-=.15;}
- if(p.attack==='Kick pressure')gain-=.10;
+ if(p.attack==='Kick pressure'&&d.backfield==='Deep cover')gain+=.08;
  if(p.zone==='Edges'){breaks+=d.defence==='Protect edges'?-.008:.005;error*=1.06;}
  if(p.zone==='Middle')gain+=d.defence==='Protect edges'?.28:-.03;
  if(p.zone==='Blindside'){gain+=.1;breaks+=d.defence==='Drift'?.003:-.002;}
- if(p.ruck==='Heavy'){turnover*=.72;fatigue+=.14;breaks-=.006;}
+ if(p.ruck==='Heavy'){turnover*=.86;fatigue+=.14;breaks-=.006;}
  if(p.ruck==='Light'){turnover*=1.32;breaks+=.006;}
  if(d.contest==='Compete'){turnover*=1.25+(v.jackal-70)*.006;}
  if(d.contest==='Fan out'){turnover*=.73;breaks-=.004;}

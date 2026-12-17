@@ -1,4 +1,4 @@
-import {matchSlots,slotSuitability,suitability,type BenchSplit} from './positions.ts';
+import {specialist,matchSlots,slotSuitability,suitability,type BenchSplit} from './positions.ts';
 import {KEY,average} from '../world/catalog.ts';
 import type {Player} from '../types.ts';
 import type {Condition,Tactics,Side,TeamStats,MatchStats,SimPlayer} from './types.ts';
@@ -7,7 +7,7 @@ export function freshCondition():Condition{return {fitness:100,fatigue:0,form:0,
 export function fits(player:Player,slot:number,split:BenchSplit='5-3'){return slotSuitability(player.position,slot,split).allowed;}
 export function selectionScore(p:Player,c:Condition){return (p.rich?p.overall*.65+average(p.rich,KEY[p.position]??['work_rate'])*.35:p.overall)+c.form-.22*c.fatigue-.08*(100-c.fitness)-(p.readinessPenalty??0);}
 export function autoSelect(squad:Player[],conditions:Record<string,Condition>={},split:BenchSplit='5-3'):string[]{
- const used=new Set<string>();return matchSlots(split).map((_,i)=>{const candidates=squad.filter(p=>!used.has(p.player_id)&&fits(p,i,split)&&slotSuitability(p.position,i,split).factor===1&&!p.unavailable&&!(conditions[p.player_id]?.injuryWeeks));candidates.sort((a,b)=>(slotSuitability(b.position,i,split).factor-slotSuitability(a.position,i,split).factor)||selectionScore(b,conditions[b.player_id]??freshCondition())-selectionScore(a,conditions[a.player_id]??freshCondition())||a.player_id.localeCompare(b.player_id));const id=candidates[0]?.player_id??'';used.add(id);return id;});
+ const used=new Set<string>();return matchSlots(split).map((_,i)=>{const candidates=squad.filter(p=>!used.has(p.player_id)&&fits(p,i,split)&&slotSuitability(p.position,i,split).factor===1&&!p.unavailable&&!(conditions[p.player_id]?.injuryWeeks));candidates.sort((a,b)=>(slotSuitability(b.position,i,split).factor-slotSuitability(a.position,i,split).factor)||(specialist(b,i)?.bonus??0)-(specialist(a,i)?.bonus??0)+selectionScore(b,conditions[b.player_id]??freshCondition())-selectionScore(a,conditions[a.player_id]??freshCondition())||a.player_id.localeCompare(b.player_id));const id=candidates[0]?.player_id??'';used.add(id);return id;});
 }
 export function selectionErrors(ids:string[],squad:Player[],conditions:Record<string,Condition>={},split:BenchSplit='5-3'):string[]{
  const errors:string[]=[];if(ids.length!==23)errors.push('Name all 23 matchday players.');

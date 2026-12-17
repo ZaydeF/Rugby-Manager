@@ -1,3 +1,4 @@
+import {recruitmentFit} from '../world/philosophy.ts';
 import {ensureProvincialContracts} from '../world/provincial-contracts.ts';
 import {catalog as worldCatalog} from '../world/catalog.ts';
 import {clubReputation,prestigePremium,movedInWindow} from './reputation.ts';
@@ -74,7 +75,7 @@ export function aiBids(s:Season,data:SimUniverse){data=fullUniverse(s,data);if(s
  const ageing=peers.filter(q=>(ageAt(m.players[q.player_id],s.year)??0)>=31).length;
  const expiring=peers.filter(q=>m.players[q.player_id].contractEnd<=s.year).length;
  const horizon=s.world&&age!==null&&age<=25?Math.min(7,ageing*2+expiring):0;
- const score=c.ability+horizon-(reference?m.players[reference.player_id].ability:45)+need*9+(c.listed?5:0)+(c.clubId===null?3:0)-salaryDemand(s,p.player_id,'Regular',team.id)/140000;return {p,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const score=c.ability+(s.world?recruitmentFit(team.id,s.seed,p.rich):0)+horizon-(reference?m.players[reference.player_id].ability:45)+need*9+(c.listed?5:0)+(c.clubId===null?3:0)-salaryDemand(s,p.player_id,'Regular',team.id)/140000;return {p,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
  for(const {p} of candidates.slice(0,15)){try{const terms=suggestedTerms(s,data,p.player_id,team.id);terms.salary=Math.min(2000000,Math.round(terms.salary*prestigePremium(s,p.player_id,team.id)/1000)*1000);terms.fee=Math.round(terms.fee*.9/1000)*1000;startOffer(s,data,p.player_id,terms,team.id);break;}catch{continue;}}
  }
 }
