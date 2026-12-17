@@ -37,6 +37,12 @@ export default function ProductHome({s,navigate,onPlayer}:{s:Season;navigate:(ta
  const off=s.world!.phase==='offseason',actions=[...model.actions];
  if(off&&m&&!m.next&&!mustChoose(s))actions.unshift({id:'vacancies',title:'Coaching market open',detail:'Compare vacancies before the season changes',route:'Manager'});
  if(mustChoose(s)||m?.warning&&!m.next&&!m.history.some(h=>h.year===s.year))actions.unshift({id:'manager',title:off?'Secure next season’s contract':'Board ultimatum',detail:off?'Choose a job before advancing to next season':m!.warning!,route:'Manager',urgent:true});
+ for(const [id,r] of Object.entries(s.world!.room?.people??{}))if(r.plan&&model.ids.includes(id)){
+  const due=3-r.plan.games,available=availability(s,id)==='AVAILABLE';
+  actions.unshift({id:'plan-'+id,title:squad.get(id)?.name+' · '+(r.plan.target==='Minutes'?Math.ceil(40-r.plan.minutes)+' min owed':'Form challenge'),detail:(available?due+' eligible matches left':'Paused · unavailable')+' · Review selection',route:'Selection',urgent:available&&due===1});
+ }
+ const conversations=Object.entries(s.world!.room?.people??{}).filter(([id,r])=>r.ask&&model.ids.includes(id));
+ if(conversations.length)actions.unshift({id:'meet',title:conversations.length===1?squad.get(conversations[0][0])?.name+' wants a meeting':conversations.length+' private meetings',detail:'Review playing time before the next match',route:'Dynamics',urgent:true});
  const leadership=s.careerIdentity?.setup.manager;
  const last=s.fixtures.filter(x=>x.result&&[x.home,x.away].includes(s.teamId)).at(-1);
  return <div className="desk11">

@@ -2,8 +2,9 @@ import {slotSuitability,type BenchSplit} from '../sim/positions.ts';
 import type {Season,Condition} from '../sim/types.ts';
 import type {Player} from '../types.ts';
 import type {Competition} from './types.ts';
-import {autoSelect,fits,selectionScore} from '../sim/selection.ts';
-import {worldPlayers,worldAge,ledger} from './catalog.ts';
+import {autoSelect,fits,selectionErrors,selectionScore} from '../sim/selection.ts';
+import {dateOf} from './pulse.ts';
+import {availability,worldPlayers,worldAge,ledger} from './catalog.ts';
 import {roll} from './development.ts';
 // Small, bounded opportunities. Coaches use the scouting estimate, never save PA.
 export function worldAISelection(s:Season,squad:Player[],conditions:Record<string,Condition>,comp:Competition,round:number,split:BenchSplit=aiBenchSplit(squad,conditions)){const ids=autoSelect(squad,conditions,split),all=new Map(worldPlayers(s).map(p=>[p.id,p]));if(round>(comp==='NPC'?10:16))return ids;const prospects=squad.filter(p=>{const a=all.get(p.player_id);return a&&(worldAge(s,a)??99)<=23&&a.paCentre>=80&&!p.unavailable&&!conditions[p.player_id].injuryWeeks;});let opportunities=0;for(let slot=15;slot<23&&opportunities<2;slot++){const current=squad.find(p=>p.player_id===ids[slot]);if(!current)continue;const candidates=prospects.filter(p=>!ids.includes(p.player_id)&&fits(p,slot,split)&&slotSuitability(p.position,slot,split).factor===1&&(ledger(s,comp,p.player_id)?.minutes??0)<round*35&&selectionScore(current,conditions[current.player_id])-selectionScore(p,conditions[p.player_id])<=(comp==='NPC'?6:3)).sort((a,b)=>selectionScore(b,conditions[b.player_id])-selectionScore(a,conditions[a.player_id]));if(candidates[0]){ids[slot]=candidates[0].player_id;opportunities++;}}
@@ -43,4 +44,28 @@ export function pathwaySeat(s:Season,squad:Player[],conditions:Record<string,Con
  }
  if(best)ids[best.slot]=best.id;
  return ids;
+}
+
+// One close bench decision, only while the assistant is picking a regular-season team.
+export function meetingSeat(s:Season,squad:Player[],ids:string[],protectedIds:string[]=[]){
+ const w=s.world!,plans=s.managerPlans;
+ if(!w.room||!plans?.assistantSelection||plans.nextMatch||plans.approach==='Strongest result'||
+  s.round>(w.primary==='SR'?16:10)||s.champion)return;
+ const promises=Object.entries(w.room.people).filter(([,r])=>r.plan).sort((a,b)=>b[1].plan!.games-a[1].plan!.games);
+ const reserved=new Set([...protectedIds,...Object.values(plans.preferred).map(x=>x.backup),
+  ...s.clubIdentity?.projects.filter(x=>x.opened===s.year).map(x=>x.id)??[]]);
+ for(const [id,r] of promises){
+  if(ids.includes(id))continue;
+  const p=squad.find(x=>x.player_id===id),c=s.condition[id];
+  if(!p||p.unavailable||!c||c.injuryWeeks||c.fatigue>30||c.sharpness<55||availability(s,id)!=='AVAILABLE'||
+    w.youth?.plans[id]==='Rest'||['Rest','U21 priority'].includes(s.coaching?.plans[id]?.pathway??'')||w.pulse?.returns[id]&&w.pulse.returns[id].until>=dateOf(s))continue;
+  for(let i=22;i>=15;i--){
+   const q=squad.find(x=>x.player_id===ids[i]);
+   if(!q||reserved.has(ids[i])||w.room.people[ids[i]]?.plan||ids[i].startsWith('trial-')||
+    p.position!==q.position||slotSuitability(p.position,i,s.benchSplit).factor!==1)continue;
+   if(selectionScore(q,s.condition[ids[i]])-selectionScore(p,c)>4+r.plan!.games)continue;
+   const next=ids.slice();next[i]=id;
+   if(!selectionErrors(next,squad,s.condition,s.benchSplit).length){ids[i]=id;return}
+  }
+ }
 }

@@ -80,7 +80,7 @@ export function aiBids(s:Season,data:SimUniverse){data=fullUniverse(s,data);if(s
  const provincial=s.world?.stats[s.year+'-NPC']?.[p.player_id];
  const promotion=provincial&&provincial.minutes>=240&&npcToSR(s,p.player_id,team.id)?Math.min(12,provincial.minutes/120+Math.max(0,provincial.ratings/Math.max(1,provincial.apps)-6)*3):0;
  const strategy=style==='Build locally'?(age&&age<=23?7:0)+promotion:style==='Win now'?(c.ability>=78?6:0):style==='Value first'?(c.clubId===null||c.contractEnd<=s.year?8:0):0;
- const score=c.ability+strategy+promotion+(s.world?recruitmentFit(team.id,s.seed,p.rich):0)+horizon-(reference?m.players[reference.player_id].ability:45)+need*9+(c.listed?5:0)+(c.clubId===null?3:0)-salaryDemand(s,p.player_id,'Regular',team.id)/140000;return {p,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const score=c.ability+strategy+(s.world?.room?.people[p.player_id]?.rival===team.id&&c.clubId===s.teamId?3:0)+promotion+(s.world?recruitmentFit(team.id,s.seed,p.rich):0)+horizon-(reference?m.players[reference.player_id].ability:45)+need*9+(c.listed?5:0)+(c.clubId===null?3:0)-salaryDemand(s,p.player_id,'Regular',team.id)/140000;return {p,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
  for(const {p} of candidates.slice(0,15)){try{const terms=suggestedTerms(s,data,p.player_id,team.id);terms.salary=Math.min(2000000,Math.round(terms.salary*prestigePremium(s,p.player_id,team.id)/1000)*1000);terms.fee=Math.round(terms.fee*.9/1000)*1000;startOffer(s,data,p.player_id,terms,team.id);break;}catch{continue;}}
  }
 }

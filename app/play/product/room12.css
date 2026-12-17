@@ -1,0 +1,36 @@
+.room12{font-size:13px;color:#edf5ff}
+.room12 :is(header,article,section){background:#101f31;border:1px solid #293c53;border-radius:9px;padding:14px 18px;min-width:0}
+.room12 header,.room12 nav,.room12 .rtitle,.rminutes,.rstats,.room12 .rlist button{display:flex;align-items:center;gap:12px}
+.room12 header{gap:3%;flex-wrap:wrap;background:linear-gradient(110deg,#143b46,#121f33);border-left:3px solid #80e3c0}
+.room12 header>:first-child,.room12 .rtitle>:first-child{margin-right:auto}
+.room12 header strong{font-size:21px}
+.room12 small,.room12 p{display:block;color:#a9bfd6;font-weight:400;line-height:1.5;font-size:12px}
+.room12 h2{font-weight:700;font-size:22px;margin:3px 0}
+.room12 h3{font-size:14px;margin:14px 0 8px;display:flex;justify-content:space-between;gap:6px}
+.room12 button,.room12 select,.room12 input{background:#192c42;color:#deebfa;padding:7px 10px;border:1px solid #314966;border-radius:6px;cursor:pointer;font-size:13px}
+.room12 button:hover{background:#234563}
+.room12 nav{gap:5px;flex-wrap:wrap}
+.room12 nav [aria-pressed=true]{color:#091e21;background:#7de0c2;font-weight:700}
+.room12 input{margin:10px 0;width:100%}
+.room12 select{max-width:170px}
+.room12 .roomGrid{display:grid;grid-template-columns: minmax(300px,34%) 1fr;gap:12px;margin:12px 0;align-items:start}
+.room12 .rlist{max-height:calc(100dvh - 365px);overflow:auto;min-height:180px}
+.room12 .rlist button{background:transparent;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid #253850;border-radius:0;padding:9px}
+.room12 .rlist button:is(:hover,[aria-pressed=true]){background:#173947;box-shadow:inset 3px 0 #7de0c2}
+.room12 .rlist b{font-size:12px;color:#9fddcc}
+.room12 .rlist [data-ask=true]{color:#ffcb7b}
+.room12 .rstats{flex-wrap:wrap;margin:10px 0;gap:5px}
+.rstats>div{flex:1;background:#182b40;padding:9px;border-radius:5px}
+.rminutes b{font-size:12px;background:#184b48;padding:4px 9px;border-radius:4px}
+.rminutes [data-zero=true]{background:#333f54;color:#c5d2e5}
+.room12 .rmeeting{margin:10px 0;border-left:3px solid #69d3b5;padding:12px 15px;background:#0a1727;border-radius:4px}
+.rmeeting h3{font-size:16px;margin:6px 0 10px}
+.room12 .rmeeting button{display:flex;width:100%;align-items:center;text-align:left;gap:12px;margin-top:5px}
+.rmeeting button b{min-width:165px}
+.room12 article>button{margin-right:6px}
+.room12 summary{cursor:pointer;margin-top:12px;color:#7de0c2}
+.room12 details p{padding:9px;border-bottom:1px solid #293d55}
+@media(max-width:1050px){.room12 .roomGrid{grid-template-columns:1fr}.room12 .rlist{max-height:180px}.room12 .rmeeting button{flex-wrap:wrap}}
+
+.plans12{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.plans12 button{background:#102d37;border-left:3px solid #78dbbf;color:#abe6d6;padding:9px 14px;text-align:left;border-radius:4px;font-size:13px}

@@ -6,7 +6,7 @@ import {developmentText} from '@/lib/scouting';
 import {positionLabel} from '@/lib/product/display';
 
 import RecruitmentWorkspace from './product/recruitment';
-import SquadDynamics from './product/dynamics';
+import SquadDynamics,{RoomPlans} from './product/dynamics';
 import WeeklyPreparation from './product/preparation';
 import {Manager10,CoachNotice} from './product/manager10';
 import CareerSetup from './setup/career-setup';
@@ -110,7 +110,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {tab==='Staff'&&<StaffOffice s={s} mutate={mutate}/>}
  {tab==='Projects'&&<AcademyProjects s={s} data={data!} mutate={mutate}/>}
  {tab==='Coaching'&&<CoachingCentre s={s} data={data!} mutate={mutate}/>}
- {tab==='Selection'&&<><SelectionRoles s={s} data={data!}/><details className="panel selection-leadership"><summary>Leadership, bench instructions & previous selection</summary><SelectionPulse s={s} mutate={mutate} onPlayer={setProfile}/></details><div className="inline-actions"><button className="secondary" disabled={!!s.activeMatch} onClick={()=>mutate(pick)}>Assistant: select 23</button><button className="primary" disabled={w!.phase!==w!.primary||!fixture||!!fixture.result} onClick={()=>setTab('Matchday')}>Review matchday →</button></div><Selection25 s={s} data={data!} mutate={mutate} onPlayer={setProfile}/></>}
+ {tab==='Selection'&&<><RoomPlans s={s} go={()=>setTab('Dynamics')}/><SelectionRoles s={s} data={data!}/><details className="panel selection-leadership"><summary>Leadership, bench instructions & previous selection</summary><SelectionPulse s={s} mutate={mutate} onPlayer={setProfile}/></details><div className="inline-actions"><button className="secondary" disabled={!!s.activeMatch} onClick={()=>mutate(pick)}>Assistant: select 23</button><button className="primary" disabled={w!.phase!==w!.primary||!fixture||!!fixture.result} onClick={()=>setTab('Matchday')}>Review matchday →</button></div><Selection25 s={s} data={data!} mutate={mutate} onPlayer={setProfile}/></>}
  {tab==='Preparation'&&<WeeklyPreparation s={s} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='Combinations'&&<ClubTactics key={s.activeMatch?.id??s.teamId} s={s} data={data!} mutate={mutate} onRecruit={()=>setTab('Recruitment')}/>}
  {tab==='Intelligence'&&<Intelligence s={s} mutate={mutate} open={setProfile}/>}

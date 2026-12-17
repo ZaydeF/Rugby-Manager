@@ -1,4 +1,4 @@
-RUGBY MANAGER | 11.0 Touchline
+RUGBY MANAGER | 12.0 Dressing Room
 Requires Node.js 24 on a computer. No npm install required in this folder.
 Windows: double-click Play-Windows.cmd. Or open a terminal in this folder
 on Windows, macOS or Linux and enter: node play.mjs
