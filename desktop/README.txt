@@ -1,4 +1,4 @@
-RUGBY MANAGER | 9.0 Generations + 8.5 Matchday
+RUGBY MANAGER | 10.0 The Manager + 9.5 Living World
 Requires Node.js 24 on a computer. No npm install required in this folder.
 Windows: double-click Play-Windows.cmd. Or open a terminal in this folder
 on Windows, macOS or Linux and enter: node play.mjs

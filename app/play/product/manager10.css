@@ -1,0 +1,28 @@
+.coach10{font-variant-numeric:tabular-nums;color:#e9f0fa}
+.coach10 header,.coach10 article{padding:22px;background:#111f30;border:1px solid #2a4056;border-radius:9px}
+.coach10 header{display:flex;align-items:center;gap:4%;background:linear-gradient(110deg,#143645,#101c2f 70%);flex-wrap:wrap;border-left:4px solid #70e3c0}
+.coach10 header div:first-child{margin-right:auto}
+.coach10 small,.coach10 span{display:block;color:#9fb6cc;font-size:12px}
+.coach10 small{letter-spacing:1.3px;text-transform:uppercase;font-size:11px;font-weight:700}
+.coach10 strong,.coach10 h2{display:block;margin:5px 0;font-size:23px;line-height:1.25}
+.coach10 p{color:#b9ccdf;line-height:1.55;margin:14px 0}
+.coach10 h3{margin:20px 0 8px}
+.coach10 nav,.coach10 label{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.coach10 button[aria-pressed=true],.coach10 button.sign{background:#75dfbc;color:#071d23;border-color:transparent;font-weight:700}
+.coach-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.cmetric,.cjob{display:flex;gap:14px;align-items:center;border-top:1px solid #263951;padding:13px 0;margin-top:5px}
+.cmetric div,.cjob div:first-child{flex:1}
+.coach10 .cmetric .cbar{flex:0 0 28%;background:#293d52;height:6px;border-radius:6px;overflow:hidden}
+.cbar i{display:block;height:100%}
+.world-app .coach10 :is(article,nav) button,.world-app button.coach-notice{padding:8px 14px;border-radius:6px;min-height:35px;border:1px solid #34506a;font-size:13px;cursor:pointer}
+.world-app .coach10 :is(article,nav) button:not(.sign):not([aria-pressed=true]){background:#192c40;color:#deebff}
+.world-app .coach10 button:hover:not(:disabled){filter:brightness(1.2)}
+.world-app .coach10 button:disabled{opacity:.6;cursor:default}
+.coach10 .cmetric{padding:11px 0}
+.coach10 .cmetric span,.coach10 .cjob span{margin-top:4px}
+.cmetric b{width:26px;text-align:right}
+.cjob{display:grid;grid-template-columns:2fr 1fr 1fr 124px}
+.coach10 label input{width:auto}
+.coach10 article:first-of-type{margin-bottom:12px}
+.world-app button.coach-notice{color:#8debcf;margin-bottom:8px}
+@media(max-width:1050px){.coach-grid{grid-template-columns:1fr}.cjob{grid-template-columns:1fr 1fr}.coach10 header{gap:16px}}

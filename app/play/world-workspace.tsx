@@ -13,7 +13,7 @@ const name=(id:string)=>catalog.teams.find(t=>t.id===id)?.name??'Club';
 export function ClubMark({id,large=false}:{id:string;large?:boolean}){const t=catalog.teams.find(t=>t.id===id);return <span className={`club-mark ${large?'large':''}`} style={kitStyle(id)} aria-hidden="true"><Shield/><b>{t?.abbr?.slice(0,3)??name(id).slice(0,3).toUpperCase()}</b></span>;}
 const groups=[
  ['Departments',['Home','Squad','Tactics','Coaching','Recruitment','Development','Table','Club']],
- ['Shortcuts',['Inbox','Selection','Intelligence','Fitness','Staff','Depth','Legacy','All Blacks']]
+ ['Shortcuts',['Inbox','Manager','Selection','Intelligence','Fitness','Staff','Depth','Legacy','All Blacks']]
 ] as const;
 const routes:Record<string,[string,typeof Mail]>={
  Home:['Overview',LayoutDashboard],Inbox:['Inbox',Mail],Schedule:['Calendar',CalendarDays],Manager:['Manager',Shield],
@@ -24,7 +24,7 @@ const routes:Record<string,[string,typeof Mail]>={
 };
 export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
  const active=groups.some(([,tabs])=>tabs.some(t=>t===tab))?tab:department(tab).route;
- return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>LIVING WORLD  /  9.5</small></div></div>
+ return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>THE MANAGER  /  10.0</small></div></div>
  <div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div>
  <nav className="product-primary-nav" aria-label="Career departments">{groups.map(([group,tabs])=><div key={group}><small>{group}</small>{tabs.map(t=>{
  const [label,Icon]=routes[t];return <button key={t} aria-current={active===t?'page':undefined} onClick={()=>navigate(t)}><Icon size={15}/>{label}</button>

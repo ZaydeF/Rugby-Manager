@@ -8,7 +8,8 @@ import {positionLabel} from '@/lib/product/display';
 import RecruitmentWorkspace from './product/recruitment';
 import SquadDynamics from './product/dynamics';
 import WeeklyPreparation from './product/preparation';
-import CareerSetup,{ManagerCareer} from './setup/career-setup';
+import {Manager10,CoachNotice} from './product/manager10';
+import CareerSetup from './setup/career-setup';
 import {useEffect,useRef,useState,useMemo} from 'react';
 import {usePreference} from './use-preference';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -81,7 +82,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  useEffect(()=>{if(!s)return;const timer=setTimeout(()=>void persist(),1200);return()=>clearTimeout(timer)},[s]);
  useEffect(()=>{const timer=setInterval(()=>{if(ref.current&&ref.current!==saved.current)void persist()},15000);return()=>clearInterval(timer)},[conflict]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(ref.current&&ref.current!==saved.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[]);
- function mutate(fn:(n:Season)=>void){if(!ref.current)return;try{const n=structuredClone(ref.current);fn(n);syncContracts(n);migratePulse(n);ref.current=n;setS(n);setError('');}catch(e){setError((e as Error).message);}}
+ function mutate(fn:(n:Season)=>void){if(!ref.current)return;try{const n=structuredClone(ref.current);fn(n);syncContracts(n);migratePulse(n);if(ref.current.teamId!==n.teamId){setClub(n.teamId);setTabState('Manager');setProfileState(null);setReport(null);backStack.current=[];forward.current=[];scrolls.current={};inboxMemory.current={};contentRef.current?.scrollTo(0,0)}ref.current=n;setS(n);setError('');}catch(e){setError((e as Error).message);}}
  async function next(){if(!s||busy)return;if(matchDue(s)&&!s.activeMatch?.finished){setTab(s.activeMatch?'Match':'Matchday');return;}setBusy(true);await new Promise(r=>setTimeout(r,25));mutate(advanceDay);setBusy(false);}
  const data=useMemo(()=>s?projected(s):null,[s]),w=s?.world,all=useMemo(()=>s?worldPlayers(s):[],[s]),p=all.find(p=>p.id===profile),teamName=(id:string|undefined)=>catalog.teams.find(t=>t.id===id)?.name??'Unregistered',playerName=(id:string)=>all.find(p=>p.id===id)?.name??id;
  function list(ids:string[],extra=false){return <div className="world-table-wrap"><table className="world-table"><thead><tr><th>Player</th><th>Pos / age</th><th>Ability</th><th>Fitness / sharpness</th><th>Readiness</th><th>{extra?'NPC form / minutes':'Affiliations'}</th></tr></thead><tbody>{ids.filter(id=>playerName(id).toLowerCase().includes(query.toLowerCase())).map(id=>{const p=all.find(p=>p.id===id)!,r=ledger(s!,'NPC',id),status=availability(s!,id);return <tr key={id}><td><button onClick={()=>setProfile(id)}>{p.name}</button>{w!.interest[id]?.length?<small>★ Super Rugby interest</small>:null}</td><td>{positionLabel(p.position)}<small>{worldAge(s!,p)??'Unverified'} years</small></td><td><PlayerStars s={s!} id={id}/></td><td><ConditionMeter value={playerReadiness(s!,id).fitness} label="Fitness"/><ConditionMeter value={playerReadiness(s!,id).sharpness} label="Match sharpness"/></td><td><ReadinessBadge s={s!} id={id} level={w!.primary}/><small><span className={status==='AVAILABLE'?'world-good':'world-warning'}>{status.replaceAll('_',' ')}</span></small><small>{dutyDescription(s!,id)}</small>{s!.condition[id].injuryWeeks>0&&<small>{s!.condition[id].injuryName} · {s!.condition[id].injuryWeeks} weeks</small>}</td><td>{extra?<>{r?.apps??0} matches · {Math.round(r?.minutes??0)} min<small>{r?.apps?(r.ratings/r.apps).toFixed(2):'—'} rating</small></>:<>{teamName(registration(s!,id,'SR')?.teamId)}<small>{teamName(registration(s!,id,'NPC')?.teamId)}</small></>}</td></tr>})}</tbody></table></div>}
@@ -92,7 +93,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {(recent.length>0||recentClubs.length>0)&&<div className="pulse-recent"><span>Recently viewed</span>{recent.filter(id=>all.some(p=>p.id===id)).map(id=><button key={id} onClick={()=>setProfile(id)}>{playerName(id)}</button>)}{recentClubs.map(id=><button key={id} onClick={()=>openClub(id)}>{teamName(id)}</button>)}</div>}
  <main ref={contentRef} className={`career-content screen-${tab.replaceAll(" ","-").toLowerCase()}`}>
  {(tab==='Legacy'||tab==='Depth')&&<Dynasty s={s} legacy={tab==='Legacy'} open={setProfile} go={setTab}/>}
- {tab==='Manager'&&<ManagerCareer s={s} mutate={mutate} navigate={setTab}/>}
+ {tab==='Manager'?<Manager10 s={s} mutate={mutate} go={setTab}/>:<CoachNotice s={s} tab={tab} go={setTab}/>}
  {tab==='Home'&&<ProductHome s={s} navigate={setTab} onPlayer={setProfile}/>}
  {tab==='Fitness'&&<FitnessCentre s={s} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='Matchday'&&(s.activeMatch?<section className="panel"><h2>{s.activeMatch.teams[0].name} v {s.activeMatch.teams[1].name}</h2><p>{s.activeMatch.teams[0].stats.score}–{s.activeMatch.teams[1].stats.score} · {s.activeMatch.minute} minutes</p><button className="primary" onClick={()=>setTab('Match')}>Resume current match →</button></section>:<><MatchPulse s={s} onPlayer={setProfile} onClub={openClub}/><WorldMatchday s={s} mutate={mutate} onPlayer={setProfile} onSelection={()=>setTab('Selection')} onPlay={()=>{mutate(start);setTab('Match')}} onQuick={()=>{mutate(quickSim);setTab('Match')}}/></>)}
