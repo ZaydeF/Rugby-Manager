@@ -9,12 +9,16 @@ import {payroll} from '../management/state.ts';
 import {reserved} from '../market/engine.ts';
 import {ensureProvincialContracts} from './provincial-contracts.ts';
 
-export type ClassBoard={year:number;visits:string[];picks:string[];clubs:Record<string,string>;focus?:string};
+import {roots,offer,routes,type Route,type Journey} from './generations.ts';
+export type ClassBoard={journeys?:Record<string,Journey>;shortlist?:string[];year:number;visits:string[];picks:string[];clubs:Record<string,string>;focus?:string};
 export const roles=['prop','hooker','lock','loose_forward','scrum_half','fly_half','center','outside_back'];
 export function board(s:Season){return s.world!.classes?.find(x=>x.year===s.year)}
 export function prospects(s:Season){
  const comp=s.world!.primary,team=s.teamId,region=team==='5'?2:team==='6'?3:comp==='SR'&&['3','4','9','10'].includes(team)?1:0;
  const registered=new Set(s.world!.memberships.filter(m=>m.active&&m.teamId===team&&m.type!=='ACADEMY').map(m=>m.playerId));
+ const opponents=catalog.teams.filter(t=>t.competition===comp&&t.id!==team&&payroll(s,t.id)+reserved(s,t.id).salary+18000<=s.management!.finances[t.id].payrollCap);
+ const positions=new Map(worldPlayers(s).map(q=>[q.id,q.position]));
+ const rivals=new Set<string>();
  const nameFor=namingDesk(s.seed,worldPlayers(s));
  return roles.map((position,i)=>{
   const id='trial-'+team+'-'+s.year+'-'+i,r=(k:string)=>roll(s.seed,id+':'+k);
@@ -42,7 +46,12 @@ export function prospects(s:Season){
   const estimate=clamp(Math.round((skills.savePA+noise-(comp==='SR'?52:43))/4.4)/2,.5,5);
   // Each repetition is an observation, not an attribute reveal or a growth bonus.
   const trials=strength.map(k=>({skill:k,success:Array.from({length:10},(_,n)=>r(k+'-rep-'+n)<rich[k]/100).filter(Boolean).length}));
-  return {player,style,cover,ending,estimate,temperament,tested,trials,strong:strength[0],weak:strength.at(-1)!,ready:ca>=(comp==='SR'?67:61),rank:(ca+noise)*.38+(estimate*8)*.62+Math.max(0,[6,3,4,5,3,3,3,5][i]-cover+ending)*1.6};
+  const need=(club:string)=>s.world!.memberships.filter(m=>m.active&&m.teamId===club&&positions.get(m.playerId)===position&&!s.world!.players[m.playerId]?.retired).length+roll(s.seed,id+club)*2;
+  const rival=opponents.filter(t=>!rivals.has(t.id)).map(t=>({id:t.id,value:need(t.id)})).sort((a,b)=>a.value-b.value)[0]?.id??'';
+  if(rival)rivals.add(rival);
+  const origin=roots(s,player,team);
+  const confidence=clamp(Math.round((tested?64:28)+(judging+staffQuality(s,'Head Scout'))*.65),15,95);
+  return {player,origin,rival,confidence,style,cover,ending,estimate,temperament,tested,trials,strong:strength[0],weak:strength.at(-1)!,ready:ca>=(comp==='SR'?67:61),rank:(ca+noise)*.38+(estimate*8)*.62+Math.max(0,[6,3,4,5,3,3,3,5][i]-cover+ending)*1.6};
  });
 }
 function editable(s:Season){
@@ -59,7 +68,18 @@ export function visit(s:Season,id:string){
  if(!prospects(s).some(x=>x.player.id===id)||board(s)?.visits.includes(id)||(board(s)?.visits.length??0)>=3)throw Error('Choose an unassessed prospect. Three sessions per year.');
  saveBoard(s).visits.push(id);
 }
-export function commitClass(s:Season,picks:string[],focus:string,register:(s:Season,p:WorldPlayer)=>void){
+export function negotiate(s:Season,ids:string[],promises:Route[]){
+ const rows=prospects(s);
+ if(ids.length!==2||new Set(ids).size!==2||promises.length!==2||promises.some(x=>!routes.includes(x)))throw Error('Choose two distinct offers.');
+ const bids=ids.map((id,i)=>{
+  const x=rows.find(r=>r.player.id===id);if(!x)throw Error('Unknown candidate.');
+  return {id,...offer(s,x.player,x.cover,x.rival,!i,promises[i],x.tested)};
+ });
+ const signed=bids.filter(b=>b.accept).map(b=>b.id);
+ const reserve=rows.filter(r=>!ids.includes(r.player.id)).sort((a,b)=>b.rank-a.rank).slice(0,2-signed.length);
+ return [...signed,...reserve.map(x=>x.player.id)];
+}
+export function commitClass(s:Season,picks:string[],focus:string,register:(s:Season,p:WorldPlayer)=>void,bids?:{ids:string[];routes:Route[]}){
  editable(s);
  const rows=prospects(s),team=s.teamId,w=s.world!,f=s.management!.finances[team];
  if(picks.length!==2||new Set(picks).size!==2||!picks.includes(focus)||!picks.every(id=>rows.some(x=>x.player.id===id)))throw Error('Choose two prospects and one lead scholarship.');
@@ -68,6 +88,7 @@ export function commitClass(s:Season,picks:string[],focus:string,register:(s:Sea
  const allocated=new Set<string>(),destinations:Record<string,string>={};
  for(const {player:p} of rows){
   if(w.players[p.id])throw Error('Duplicate intake id.');
+  if(bids&&!picks.includes(p.id))continue;
   if(picks.includes(p.id)){destinations[p.id]=team;continue}
   const depth=(club:string)=>w.memberships.filter(r=>r.active&&r.teamId===club&&r.competition===w.primary&&r.type==='ACADEMY'&&w.players[r.playerId]&&!w.players[r.playerId].retired&&positions.get(r.playerId)===p.position).length;
   const positions=new Map(worldPlayers(s).map(q=>[q.id,q.position]));
@@ -76,7 +97,18 @@ export function commitClass(s:Season,picks:string[],focus:string,register:(s:Sea
   const destination=options[0]?.id;
   if(destination){destinations[p.id]=destination;allocated.add(destination)}
  }
- const record=saveBoard(s);record.picks=[...picks];record.focus=focus;record.clubs=destinations;
+ const record=saveBoard(s);
+ if(bids){
+  record.shortlist=[...bids.ids];record.journeys={};
+
+  for(const x of rows){
+   const id=x.player.id,i=bids.ids.indexOf(id),route=i<0?'Open competition':bids.routes[i];
+   record.journeys[id]={rival:x.rival,route,pledged:picks.includes(id)&&i>=0&&route!=='Open competition',reviews:[]};
+   if(!picks.includes(id)&&x.rival){destinations[id]=x.rival}
+  }
+  for(const x of rows)if(!picks.includes(x.player.id)&&!x.rival)delete destinations[x.player.id];
+ }
+ record.picks=[...picks];record.focus=focus;record.clubs=destinations;
  for(const {player:p} of rows){
   const club=destinations[p.id];w.generated.push(p);
   if(club)w.memberships.push({playerId:p.id,teamId:club,competition:w.primary,season:s.year,type:'ACADEMY',active:true,priority:1});

@@ -1,4 +1,4 @@
-RUGBY MANAGER | 8.0 Rugby Intelligence + 7.2 Foundations
+RUGBY MANAGER | 9.0 Generations + 8.5 Matchday
 Requires Node.js 24 on a computer. No npm install required in this folder.
 Windows: double-click Play-Windows.cmd. Or open a terminal in this folder
 on Windows, macOS or Linux and enter: node play.mjs
@@ -16,4 +16,6 @@ terminal before opening this version. Refresh the browser with Ctrl+Shift+R.
 Go to Tactics > Intelligence. Open Playbook before your first match.
 Choose a zone, assign a call, then Save playbook. Confirm a result to
 populate the reports. Previous versions did not track phase data.
-See the included Intelligence-Report.html for a guide and screenshots.
+Academy > Academy intake: assess prospects, select two and choose a playing pathway.
+Offers can be declined. Check the reserve list before committing.
+Tactics > Live match > Bench: schedule replacements and monitor their minutes.

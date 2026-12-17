@@ -37,11 +37,16 @@ export function captureMatch(s:Season,f:Fixture,comp:Competition,m:GameMatch,sil
    const group=s.world!.classes?.find(b=>r.id.startsWith('trial-'+s.teamId+'-'+b.year+'-')&&b.picks.length);
    if(!group)continue;
    const own=r.team===s.teamId,picked=group.picks.includes(r.id);
+   if(!own&&r.stats.tries>0){
+    const name=m.teams.find(t=>t.id===r.team)!.players[r.id].name;
+    const meetings=p.matches.filter(match=>match.competition===comp&&[match.home,match.away].includes(s.teamId)&&match.players.some(q=>q.id===r.id&&q.team!==s.teamId&&q.stats.tries>0));
+    if(meetings.length===2)addStory(s,{id:'class-rival-'+r.id,category:'Development',important:false,clubs:[s.teamId,r.team],players:[r.id],title:name+' scores against you again',text:'Class of '+group.year+' · '+meetings.map(x=>x.date+' ('+x.score.join('–')+')').join(' and ')+'. Review the original class in Academy intake.'});
+   }
    if(!once(s,'scholarship-first-'+r.id+'-'+(own?'own':'rival')))continue;
    const player=m.teams.find(t=>t.id===r.team)!.players[r.id];
    addStory(s,{id:'intake-story-'+r.id+'-'+r.team,category:'Milestones',important:false,clubs:[s.teamId,r.team],players:[r.id],
     title:player.name+(own?' makes a first appearance for your club':picked?' returns against your club':' faces the club that passed on them'),
-    text:'Class of '+group.year+' · '+Math.round(r.stats.minutes)+' minutes, '+r.stats.tackles+' tackles, '+r.stats.metres+' metres, '+r.stats.tries+' tries. Compare the class in Newgens.'});
+    text:'Class of '+group.year+' · '+Math.round(r.stats.minutes)+' minutes, '+r.stats.tackles+' tackles, '+r.stats.metres+' metres, '+r.stats.tries+' tries. Compare the class in Academy intake.'});
   }
  }
  const winner=snapshot.score[0]===snapshot.score[1]?null:snapshot.score[0]>snapshot.score[1]?f.home:f.away,loser=winner===f.home?f.away:f.home,own=[f.home,f.away].includes(s.teamId);if(winner&&teamStrength(s,loser)-teamStrength(s,winner)>=5)addStory(s,{id:`upset-${f.id}`,date:snapshot.date,category:'Results',title:`${clubName(winner)} upset ${clubName(loser)}`,text:`${snapshot.score.join('–')} in ${comp}. The lower-rated squad delivered on matchday.`,players:[],clubs:[f.home,f.away],important:own});

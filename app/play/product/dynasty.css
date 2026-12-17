@@ -132,3 +132,17 @@ svg.academy-face{display:block;width:32px;flex-shrink:0;border-radius:4px}
  .world-app .club-inbox .desk-columns{grid-template-columns:minmax(300px,30%) minmax(0,1fr) minmax(180px,20%);gap:10px}
  .decision-rail{display:block;overflow:auto;min-height:0}
 }
+
+.g-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:12px;margin:10px 0}
+.g-paths article,.g-origin{background:#0d1a2a;padding:14px;border:1px solid #2b4055;border-radius:7px;font-size:12px}
+.g-origin{background:#15283a;padding:10px}
+.g-heading,.g-summary{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.g-heading button{display:block;color:white;font-size:16px;font-weight:650}
+.g-summary span,.g-heading>b{margin-left:auto;color:#85dfc5;font-size:11px}
+.g-paths progress,.g-origin progress{display:block;width:100%;height:6px;accent-color:#65d8bd;margin:8px 0}
+.world-app .g-paths small,.world-app .g-origin small,.d-class aside small{display:block;font-size:11px;line-height:1.4;margin:4px 0}
+.world-app .d-class aside select{width:100%;font-size:12px;padding:6px;background:#192c40;color:#e9f5ff;border-radius:4px}
+.d-combine summary{cursor:pointer;white-space:normal;max-width:220px}
+.d-combine details small{white-space:normal;max-width:250px}
+.world-app .d-class aside p,.world-app .d-class article p{font-size:12px;margin:9px 0;line-height:1.4}
+.d-class aside .d-pick{padding:6px;margin:6px 0}
