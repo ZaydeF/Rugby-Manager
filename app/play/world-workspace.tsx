@@ -24,7 +24,7 @@ const routes:Record<string,[string,typeof Mail]>={
 };
 export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
  const active=groups.some(([,tabs])=>tabs.some(t=>t===tab))?tab:department(tab).route;
- return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>CLUBHOUSE  /  12.1</small></div></div>
+ return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>RETURN FIXTURE  /  13.0</small></div></div>
  <div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div>
  <nav className="product-primary-nav" aria-label="Career departments">{groups.map(([group,tabs])=><div key={group}><small>{group}</small>{tabs.map(t=>{
  const [label,Icon]=routes[t];return <button key={t} aria-current={active===t?'page':undefined} onClick={()=>navigate(t)}><Icon size={15}/>{label}</button>

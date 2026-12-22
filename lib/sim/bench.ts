@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import type {GameMatch} from './types.ts';
+import {held} from './instructions13.ts';
 import {canCover} from './selection.ts';
 export const orderSchema=z.object({
  side:z.number().int().min(0).max(1),out:z.string().min(1),into:z.string().min(1),
@@ -11,6 +12,7 @@ export type Order=z.infer<typeof orderSchema>;
 export function queue(m:GameMatch,o:Order){
  const t=m.teams[o.side],orders=m.orders??=[];
  if(!orderSchema.safeParse(o).success||o.result!==undefined||o.side!==m.live?.side||m.finished||o.until<=m.minute||o.until>(m.extraTime?100:80))return 'Choose a remaining window in this period.';
+ if(held(m,o.side,o.out)||held(m,o.side,o.into))return 'Cancel the matchday instruction for this player first.';
  if(orders.length>=24||orders.some(x=>!x.result&&(o.out===x.out||o.into===x.into)))return 'Remove the existing instruction for this player first.';
  if(!t.lineup.includes(o.out)||!t.bench.includes(o.into)||!canCover(t.players[o.into],t.players[o.out]))return 'Select a legal replacement.';
  orders.push({...o});

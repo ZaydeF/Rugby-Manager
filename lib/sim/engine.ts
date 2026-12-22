@@ -141,8 +141,9 @@ export function substitute(m:GameMatch,side:number,outId:string,inId:string,role
  if(m.finished)return 'The match is finished.';const t=m.teams[side];const index=t.lineup.indexOf(outId),incoming=t.players[inId],outgoing=t.players[outId];
  if(index<0||!t.bench.includes(inId)||!incoming||!outgoing)return 'Choose an on-field player and an unused replacement.';
  if(outgoing.sentOff||outgoing.cardUntil>m.minute)return 'A carded player cannot be tactically replaced.';
- if(incoming.entered||incoming.injured||incoming.sentOff)return 'That replacement is unavailable.';
+ if(incoming.entered||incoming.injured||incoming.sentOff||incoming.cardUntil>m.minute)return 'That replacement is unavailable.';
  if(!canCover(incoming,outgoing))return 'That replacement cannot cover this position under the current game rules.';
+ if(m.instructions13)supersede(m,side,outId,inId);
  t.lineup[index]=inId;t.bench=t.bench.filter(id=>id!==inId);t.used.push(outId);outgoing.left=true;incoming.entered=true;
  for(const o of m.orders??[])if(o.side===side&&!o.result&&(o.out===outId||o.into===inId))o.result='Superseded at '+Math.floor(m.minute)+'′';
  incoming.playingPosition=outgoing.playingPosition??outgoing.position;const fit=suitability(incoming.position,incoming.playingPosition);if(fit.factor<1)event(m,side,'cover',`${incoming.name}: ${fit.label.toLowerCase()} cover. Positional execution is reduced; physical attributes are unchanged.`,inId);
@@ -151,19 +152,23 @@ export function substitute(m:GameMatch,side:number,outId:string,inId:string,role
  event(m,side,'substitution',`${incoming.name} replaces ${outgoing.name}.`,inId);return null;
 }
 export function changeTactics(m:GameMatch,side:number,tactics:Tactics){if(m.finished)return;for(const v of Object.values(tactics))if(!Number.isInteger(v)||v<0||v>2)throw Error('Invalid tactical setting');if(m.tacticalVersion===25){const t=m.teams[side],next={...plan(t.rugby),tempo:tactics.tempo,risk:tactics.risk,attack:tactics.territory===2?'Kick pressure' as const:tactics.width===2?'Wide shape' as const:tactics.phaseStyle===0?'Forward power' as const:'Balanced phase play' as const};changeRugby(t,next);t.tactics=canonicalTactics(next);t.adjustment={minute:m.minute,before:{...t.tacticalLog}};t.lastAdviceMinute=m.minute;}else m.teams[side].tactics={...tactics};event(m,side,'tactics',`${m.teams[side].name} change their tactical approach.`);}
+import {held,runInstructions,supersede,closeInstructions} from './instructions13.ts';
 import {runOrders} from './bench.ts';
 function autoSubs(m:GameMatch,side:number){
+ if(m.instructions13)runInstructions(m,side,substitute);
  if(m.orders)runOrders(m,side,substitute);
  const t=m.teams[side];if((!t.autoManage&&!Object.keys(t.minuteLimits??{}).length)||m.minute>= (m.extraTime?100:80))return;
  const margin=t.stats.score-m.teams[1-side].stats.score,approach=t.approach??'Balanced';
  for(const out of t.lineup.map(id=>t.players[id])){
   if(m.live?.side===side&&(out.injured||(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes)&&!m.live.acknowledged?.includes(out.id))continue;
-  if(out.sentOff||out.cardUntil>m.minute||out.stats.minutes<15&&!out.injured)continue;
+  if(out.sentOff||out.cardUntil>m.minute||out.stats.minutes<15&&!out.injured&&(m.instructions13?.side!==side||(t.minuteLimits?.[out.id]??Infinity)>out.stats.minutes))continue;
   const urgent=out.injured||(t.minuteLimits?.[out.id]??1000)<=out.stats.minutes;
-  const reserved=(id:string)=>!urgent&&m.orders?.some(o=>o.side===side&&!o.result&&(o.into===id||o.out===id));
+  const reserved=(id:string)=>!urgent&&(held(m,side,id)||m.orders?.some(o=>o.side===side&&!o.result&&(o.into===id||o.out===id)));
   if(reserved(out.id))continue;
-  const options=t.bench.filter(id=>!reserved(id)).map(id=>t.players[id]).filter(p=>!p.entered&&!p.injured&&!p.sentOff&&canCover(p,out)).sort((a,b)=>Number(b.position===out.position)-Number(a.position===out.position)||(b.overall-b.condition.fatigue*.3+Number(t.developmentIds?.includes(b.id))*(approach==='Development'?8:2))-(a.overall-a.condition.fatigue*.3+Number(t.developmentIds?.includes(a.id))*(approach==='Development'?8:2)));
-  const promised=t.autoManage&&m.minute>=54&&m.minute<61&&t.bench.length>2
+  const options=t.bench.filter(id=>!reserved(id)).map(id=>t.players[id]).filter(p=>!p.entered&&!p.injured&&!p.sentOff&&p.cardUntil<=m.minute&&canCover(p,out)).sort((a,b)=>
+   Number(b.position===out.position)-Number(a.position===out.position)||
+   (urgent&&m.instructions13?Number(held(m,side,a.id))-Number(held(m,side,b.id)):0)||(b.overall-b.condition.fatigue*.3+Number(t.developmentIds?.includes(b.id))*(approach==='Development'?8:2))-(a.overall-a.condition.fatigue*.3+Number(t.developmentIds?.includes(a.id))*(approach==='Development'?8:2)));
+  const promised=(!urgent||m.instructions13?.side!==side)&&t.autoManage&&m.minute>=54&&m.minute<61&&t.bench.length>2
    ?options.find(p=>t.opportunities?.includes(p.id)&&p.position===(out.playingPosition??out.position)&&(t.minuteLimits?.[p.id]??80)>=20):undefined;
   const incoming=promised??options[0];if(!incoming)continue;
   const development=t.developmentIds?.includes(incoming.id)&&(approach==='Development'||approach==='Balanced'&&Math.abs(margin)>=12)&&m.minute>=50;
@@ -172,6 +177,7 @@ function autoSubs(m:GameMatch,side:number){
   if(t.opportunities?.includes(out.id)&&out.stats.minutes<20&&!limited&&!out.injured)continue;
   const planned=t.autoManage&&(t.benchPlan==='Front-row refresh'&&front&&m.minute>=50||t.benchPlan==='Fresh backs'&&!front&&m.minute>=58&&out.condition.fatigue>18||t.benchPlan==='Prospect minutes'&&m.minute>=55&&margin>=12&&t.developmentIds?.includes(incoming.id)||t.benchPlan==='Protect the lead'&&margin>0&&m.minute>=60&&incoming.overall-out.condition.fatigue*.1>=out.overall-8||t.benchPlan==='Chase the match'&&margin<0&&m.minute>=55&&incoming.overall>=out.overall-5);
   if(!t.autoManage&&!limited&&!out.injured)continue;
+  if(!urgent&&m.instructions13?.side===side&&(t.minuteLimits?.[incoming.id]??100)<(m.extraTime?100:80)-m.minute)continue;
   if(t.benchPlan==='Keep playmaker'&&out.id===t.tacticalKicker&&!out.injured&&!limited&&out.condition.fatigue<45)continue;
   const freshness=m.minute>=(front?50:58)&&out.condition.fatigue>=(approach==='Strongest result'?23:16);
   const tactical=m.minute>=60&&margin<0&&incoming.overall-out.overall+out.condition.fatigue*.25>=0;
@@ -195,7 +201,10 @@ export function advancePhase(m:GameMatch){
 function resolvePhase(m:GameMatch){
  if(m.finished||m.pendingPenalty)return m;
  checkpoint(m);
- if(m.halftime&&m.minute===40&&!m.halfTimeHandled){m.halfTimeHandled=true;for(let side=0;side<2;side++){const t=m.teams[side];if(!t.autoHalfTime)continue;const advice=halfTimeAdvice(m,side);if(m.tacticalVersion!==25&&advice.plan&&t.approach!=='Development')changeTactics(m,side,MATCH_PLANS[advice.plan]);for(const sub of advice.subs){if(!substitute(m,side,sub.off,sub.on))m.events[m.events.length-1].text+=' Assistant halftime: '+sub.reason+'.';}}}
+ if(m.halftime&&m.minute===40&&!m.halfTimeHandled){m.halfTimeHandled=true;for(let side=0;side<2;side++){const t=m.teams[side];if(!t.autoHalfTime)continue;const advice=halfTimeAdvice(m,side);if(m.tacticalVersion!==25&&advice.plan&&t.approach!=='Development')changeTactics(m,side,MATCH_PLANS[advice.plan]);for(const sub of advice.subs){
+  if(held(m,side,sub.off)||held(m,side,sub.on))continue;
+  if(m.instructions13?.side===side&&(t.minuteLimits?.[sub.on]??80)<40)continue;
+  if(!substitute(m,side,sub.off,sub.on))m.events[m.events.length-1].text+=' Assistant halftime: '+sub.reason+'.';}}}
  if(m.halftime&&m.minute===40)event(m,m.possession,'second_half',`${m.teams[m.possession].name} receive the second-half kick-off.`);
  if(m.intelligence)for(let i=0;i<2;i++){
   const team=m.teams[i],decision=closingDecision(m,i);
@@ -222,9 +231,9 @@ function resolveAction(m:GameMatch){
   if(m.knockout&&t.stats.score===d.stats.score&&!m.extraTime){m.extraTime=true;event(m,side,'extra_time','Level at full-time. Twenty minutes of extra time will decide this knockout match.');changePossession(m,1-side,28);return m;}
   m.finished=true;m.winner=m.teams[0].stats.score===m.teams[1].stats.score?null:m.teams[0].stats.score>m.teams[1].stats.score?0:1;
   if(m.knockout&&m.winner===null){const goals=[0,0];for(let i=0;i<5;i++)for(let s=0;s<2;s++)if(random(m)<clamp(.65+(skill(fieldKicker(m,s),'kicking')-70)*.005,.3,.93))goals[s]++;while(goals[0]===goals[1])for(let s=0;s<2;s++)if(random(m)<.75)goals[s]++;m.winner=goals[0]>goals[1]?0:1;m.decider=`Kick shoot-out ${goals[0]}–${goals[1]}`;event(m,m.winner,'shootout',`${m.teams[m.winner].name} win the kick shoot-out ${goals[m.winner]}–${goals[1-m.winner]}.`);}
-  updateRatings(m);checkpoint(m,true);event(m,m.winner??0,'fulltime',`Full-time: ${m.teams[0].name} ${m.teams[0].stats.score}–${m.teams[1].stats.score} ${m.teams[1].name}.`);return m;
+  closeInstructions(m);updateRatings(m);checkpoint(m,true);event(m,m.winner??0,'fulltime',`Full-time: ${m.teams[0].name} ${m.teams[0].stats.score}–${m.teams[1].stats.score} ${m.teams[1].name}.`);return m;
  }
- if(active(m,side).length<3||active(m,other).length<3){m.finished=true;m.winner=active(m,side).length<3?other:side;event(m,m.winner,'abandoned','Match abandoned because a side cannot field enough players.');return m;}
+ if(active(m,side).length<3||active(m,other).length<3){m.finished=true;m.winner=active(m,side).length<3?other:side;closeInstructions(m,'Match abandoned');event(m,m.winner,'abandoned','Match abandoned because a side cannot field enough players.');return m;}
  const u=personnel(active(m,side)),v=personnel(active(m,other)),effects=advanced?tacticalEffects(rp,dp,u,v,m.field,tac.tempo):{gain:0,breaks:0,error:1,turnover:1,fatigue:1};
  if(!m.intelligence&&m.tacticalVersion===25)for(let i=0;i<2;i++){const ai=m.teams[i];if(ai.autoHalfTime&&m.minute>=25&&m.minute-(ai.lastAdviceMinute??0)>18){const suggestion=advice(ai);if(suggestion)updateRugby(m,i,{...plan(ai.rugby),...suggestion.patch});}}
  if(!m.intelligence&&advanced&&m.minute>=65)for(let i=0;i<2;i++){const ai=m.teams[i];if(ai.autoHalfTime&&!ai.tacticalLog?.late_adjustment){const margin=ai.stats.score-m.teams[1-i].stats.score;const next={...plan(ai.rugby)};if(margin>7){next.exit='Long exits';next.kicking='Territorial';next.penalty='Posts';}else if(margin< -7){next.penalty='Corner';next.receipt='Counterattack';next.lineoutBall='Quick';}else continue;updateRugby(m,i,next);logTactic(ai,'late_adjustment');}}

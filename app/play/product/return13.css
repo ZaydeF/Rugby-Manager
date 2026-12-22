@@ -1,0 +1,121 @@
+.world-app .return13,
+.world-app .choice13 {
+  background: #111f30;
+  border: 1px solid #2a4056;
+  border-radius: 10px;
+  color: #dae7f4;
+  padding: 14px 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.world-app .lead13 {
+  border-left: 3px solid #7ce2c6;
+  background: linear-gradient(115deg, #13333e, #101e30 74%);
+}
+.return13 .row13,
+.return13 .tools13,
+.world-app .choice13 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.return13 .row13 {
+  justify-content: space-between;
+}
+.return13 .tools13 {
+  margin: 6px 0;
+}
+.world-app .choice13 {
+  padding: 5px;
+  gap: 3px;
+}
+.world-app .return13 small {
+  color: #87dec9;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-weight: 700;
+}
+.world-app .return13 h3 {
+  font-size: 17px;
+  margin: 3px 0;
+  letter-spacing: -0.02em;
+  color: white;
+}
+.world-app .return13 p,
+.return13 .tools13 span {
+  color: #b5c8da;
+  margin: 5px 0;
+  font-size: 13px;
+}
+.world-app .return13 :is(button, input, select),
+.world-app .choice13 button {
+  border: 1px solid #324b61;
+  background: #172a3c;
+  color: #d6e6f4;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 8px 12px;
+  width: auto;
+  max-width: 100%;
+}
+.world-app .choice13 button {
+  background: transparent;
+  border-color: transparent;
+}
+.world-app .return13 :is(button:hover, [aria-pressed="true"]),
+.world-app .choice13 button:is(:hover, [aria-pressed="true"]) {
+  color: #97f6dd;
+  background: #204654;
+}
+.world-app .return13 .main13 {
+  background: #82e1c9;
+  color: #0c202a;
+  font-weight: 700;
+}
+.return13 .grid13,
+.return13 .journal13 {
+  max-height: 53vh;
+  overflow: auto;
+  margin: 8px 0;
+}
+.return13 table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+}
+.return13 :is(th, td),
+.return13 summary,
+.return13 article {
+  padding: 10px;
+  border-bottom: 1px solid #28384b;
+  text-align: left;
+}
+.return13 th {
+  position: sticky;
+  top: 0;
+  background: #192b3e;
+  color: #a8bcd2;
+  font-size: 12px;
+}
+.world-app .return13 td button,
+.world-app .return13 .last13 {
+  color: #8de6d4;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.return13 summary {
+  cursor: pointer;
+}
+.return13 tr:hover {
+  background: #1c3144;
+}
+.tools13 span {
+  padding: 7px 10px;
+  background: #0e1a28;
+  border-radius: 4px;
+}

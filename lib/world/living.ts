@@ -11,7 +11,12 @@ import {addStory} from './pulse.ts';
 
 const styles=['Build locally','Win now','Value first'] as const;
 const post=z.object({club:z.string(),year:z.number().int(),coach:z.string(),style:z.enum(styles),vacant:z.boolean(),record:z.string()});
-export const livingSchema=z.object({protect:z.boolean(),posts:z.array(post),moves:z.array(z.object({year:z.number().int(),club:z.string(),id:z.string(),kind:z.enum(['Extension','Provincial placement','Released']),salary:z.number().nonnegative()}))});
+const intent=z.object({fixture:z.string(),club:z.string(),id:z.string(),other:z.string(),choice:z.enum(['Start','Finish','Hold','Delegate']),minute:z.number().int().min(0).max(80),reason:z.string()})
+export const livingSchema=z.object({
+ decisions:z.array(intent.extend({date:z.string(),actual:z.string(),effect:z.string(),rating:z.number().nullable(),minutes:z.number(),score:z.string()})).max(100).optional(),
+ pending:intent.optional(),follow:z.array(z.string()).max(25).optional(),quiet:z.boolean().optional(),dismissed:z.string().optional(),
+ tenures:z.record(z.array(z.string()).length(2)).optional(),
+ protect:z.boolean(),posts:z.array(post),moves:z.array(z.object({year:z.number().int(),club:z.string(),id:z.string(),kind:z.enum(['Extension','Provincial placement','Released']),salary:z.number().nonnegative()}))});
 export type Living=z.infer<typeof livingSchema>;
 export function living(s:Season):Living{return s.world!.living??={protect:false,posts:[],moves:[]}}
 export const nameOf=(club:string)=>catalog.teams.find(x=>x.id===club)?.name??club;
