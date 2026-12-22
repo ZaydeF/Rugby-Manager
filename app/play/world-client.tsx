@@ -16,8 +16,8 @@ import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/u
 import type {Season,GameMatch} from '@/lib/sim/types';
 import {catalog,projected,worldPlayers,worldAge,registration,availability,ledger,KEY} from '@/lib/world/catalog';
 import {newWorld,advanceWorld,start,pick} from '@/lib/world/engine';
-import {shieldChallenge} from '@/lib/world/shield';
-import {watch} from '@/lib/world/international';
+import {Calendar,Representative,History,PlanningTabs,PastMatch} from './product/archive';
+
 import {ranked} from '@/lib/world/schedule';
 import {migrateWorld} from '@/lib/world/migrate';
 import legacy from '@/data/generated/simulation-catalog.json';
@@ -32,7 +32,7 @@ import {syncContracts} from '@/lib/world/engine';
 import MatchdayLive from './matchday-live';
 import Selection25 from './selection25';
 import RugbyWorkbench,{LiveRugby} from './rugby-workbench';
-import {MatchReport,Scoreboard} from './ui';
+import {Scoreboard} from './ui';
 import PlayerStars from './stars';
 import {PlayingPlans} from './squad-controls';
 import type {SimUniverse} from '@/lib/sim/types';
@@ -40,7 +40,7 @@ import {League} from './product/league';
 import {Combine} from './product/combine';
 import SchoolTrial from './world-school-trial';
 import XVAnnouncement from './world-xv-announcement';
-import SquadPlanning,{CareerSeasonReview} from './world-squad-planning';
+import SquadPlanning from './world-squad-planning';
 import DevelopmentReports,{PlayerDevelopmentReport} from './world-development-report';
 import WorldYouth from './world-youth';
 import WorldDashboard,{WorldStats} from './world-dashboard';
@@ -61,9 +61,9 @@ import SquadTable from './product/squad-table';
 import {SectionNav} from './product/primitives';
 import {kitStyle} from './team-kit';
 import ScoutingCentre from './scouting';
-import {CareerHQ,SelectionPulse,PlayerPulse,CareerInbox,CompetitionHub,ClubPulse,MatchPulse,SeasonScrapbook} from './career-pulse';
+import {CareerHQ,SelectionPulse,PlayerPulse,CareerInbox,CompetitionHub,ClubPulse,MatchPulse} from './career-pulse';
 import {ensurePulse,pulseDay,migratePulse} from '@/lib/world/pulse';
-import RepresentativeHub,{ShieldPanel} from './world-representative';
+
 import {dutyDescription} from '@/lib/world/representative';
 import WorldPathway from './world-pathway';
 import {WorkspaceNavigation,ManagerDesk} from './world-workspace';
@@ -100,7 +100,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {tab==='Fitness'&&<FitnessCentre s={s} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='Matchday'&&(s.activeMatch?<section className="panel"><h2>{s.activeMatch.teams[0].name} v {s.activeMatch.teams[1].name}</h2><p>{s.activeMatch.teams[0].stats.score}–{s.activeMatch.teams[1].stats.score} · {s.activeMatch.minute} minutes</p><button className="primary" onClick={()=>setTab('Match')}>Resume current match →</button></section>:<><MatchPulse s={s} onPlayer={setProfile} onClub={openClub}/><WorldMatchday s={s} mutate={mutate} onPlayer={setProfile} onSelection={()=>setTab('Selection')} onPlay={()=>{mutate(start);setTab('Match')}} onQuick={()=>{mutate(quickSim);setTab('Match')}}/></>)}
  {tab==='Squad'&&<><SquadTable s={s} onPlayer={setProfile}/><details className="panel"><summary>Squad planning & playing plans</summary><SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab(w!.primary==='SR'?'NPC Watch':'Development')}/><PlayingPlans s={s} data={data!} mutate={mutate}/></details></>}
- {tab==='Plans'&&<><SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab('Development')}/><PlayingPlans s={s} data={data!} mutate={mutate}/></>}
+ {tab==='Plans'&&<PlanningTabs squad={<SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab('Development')}/>} individual={<PlayingPlans s={s} data={data!} mutate={mutate}/>}/>}
  {tab==='Dynamics'&&<SquadDynamics s={s} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='Recruitment'&&<RecruitmentWorkspace s={s} data={data!} mutate={mutate} onPlayer={setProfile} onInbox={()=>setTab('RecruitInbox')}/>}
  {tab==='Contracts'&&<><ProvincialContracts s={s} mutate={mutate} onPlayer={setProfile}/><ManagementConsole key={tab} remembered={{page:'squad'}} onWorldPlayer={setProfile} s={s} data={data!} mutate={mutate} onInbox={()=>setTab('RecruitInbox')} onDevelopment={()=>setTab('Development')} onClub={openClub}/></>}
@@ -116,7 +116,7 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {tab==='Intelligence'&&<Intelligence s={s} mutate={mutate} open={setProfile}/>}
  {tab==='Tactics'&&<><RugbyWorkbench s={s} data={data!} mutate={mutate}/>{!s.activeMatch&&<PreMatchIntelligence s={s} onPlayer={setProfile}/>}</>}
  {tab==='Match'&&(s.activeMatch?<MatchdayLive s={s} mutate={mutate} onPlayer={setProfile} onTactics={()=>setTab('Tactics')} onFinish={()=>{void next();setTab('Home')}}/>:<p>No active match. Open Selection or Schedule.</p>)}
- {tab==='Schedule'&&<>{report?<><button onClick={()=>setReport(null)}>← Fixtures</button><MatchPulse s={s} m={report} onPlayer={setProfile} onClub={openClub}/><MatchReport m={report}/></>:<div className="panel">{s.fixtures.map(f=><button className="world-fixture" key={f.id} onClick={()=>{if(f.result)setReport(f.result);else if(f.round===s.round)setTab('Selection')}}><span>R{f.round} · {f.date.slice(0,10)}<small>{f.stage}{shieldChallenge(s,f)?' · Shield challenge':''}</small></span><b>{teamName(f.home)}</b><strong>{f.result?`${f.result.teams[0].stats.score} – ${f.result.teams[1].stats.score}`:'v'}</strong><b>{teamName(f.away)}</b></button>)}</div>}</>}
+ {tab==='Schedule'&&<><div hidden={!!report}><Calendar s={s} open={openClub} report={setReport} play={()=>setTab(s.activeMatch?'Match':'Selection')}/></div>{report&&<PastMatch s={s} m={report} onPlayer={setProfile} onClub={openClub} back={()=>setReport(null)}/>}</>}
  {tab==='World'&&<League s={s} mutate={mutate} open={setProfile} go={setTab}/>}
  {tab==='Table'&&<League11 s={s} open={openClub}/>}
  {tab==='Stats'&&<CompetitionHub s={s} onPlayer={setProfile} onClub={openClub} onReport={m=>{setReport(m);setTab('Schedule')}}/>}
@@ -125,10 +125,10 @@ export default function WorldClient(){const [s,setS]=useState<Season|null>(null)
  {tab==='Youth'&&<WorldYouth s={s} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='Intake'&&<Combine key={s.teamId+s.year} s={s} mutate={mutate} open={setProfile} go={setTab}/>}
  {tab==='Intake'&&(w!.primary==='NPC'?<SchoolTrial s={s} mutate={mutate} onPlayer={setProfile}/>:<section className="panel"><h2>Club development intake</h2><p>Australian and Pacific clubs receive a fictional annual development cohort. New Zealand franchises recruit through their provincial connections. Players earn development minutes through the Development matches screen.</p>{list(w!.memberships.filter(m=>m.teamId===s.teamId&&m.active&&m.type==='ACADEMY').map(m=>m.playerId))}<button className="secondary" onClick={()=>setTab('Development')}>Open pathway register →</button></section>)}
- {tab==='All Blacks'&&<><RepresentativeHub s={s} onPlayer={setProfile} mutate={mutate}/><div className="world-ab-header"><span className="eyebrow">THE NEXT CHAPTER</span><h2>ALL BLACKS WATCH</h2><p>Ability earns a place in the conversation. Form and squad balance decide the selection.</p></div>{['LOCKED IN','FORM CONTENDERS','BOLTERS','UNDER PRESSURE','RETURNING FROM INJURY'].map(group=><section className="panel" key={group}><h2>{group}</h2><div className="world-grid">{watch(s).filter(x=>x.status===group).slice(0,8).map(x=><article key={x.p.id}><button onClick={()=>setProfile(x.p.id)}>{x.p.name}</button><p>{x.form.toFixed(2)} rating · {Math.round(x.minutes)} min</p><span className="world-good">{x.label}</span></article>)}</div></section>)}<h2>Squad history</h2>{w!.squads.filter(q=>q.nation==='New Zealand').map(q=><button key={q.year} className="secondary" onClick={()=>mutate(n=>{n.world!.announcement=n.world!.squads.findIndex(x=>x.year===q.year&&x.nation==='New Zealand')})}>{q.year} · {q.ids.length} selected · {q.newCaps.length} first selections</button>)}</>}
+ {tab==='All Blacks'&&<Representative s={s} onPlayer={setProfile} mutate={mutate}/>}
  {tab==='Inbox'&&<ManagerInbox memory={inboxMemory.current} onContinue={next} s={s} data={data!} mutate={mutate} navigate={t=>setTab(({manager:'Manager',management:'Recruitment',development:'Development',tactics:'Tactics',coaching:'Coaching',staff:'Staff',representative:'All Blacks',preparation:'Preparation',scouting:'Scouting',dynamics:'Dynamics',selection:'Selection',intelligence:'Intelligence',medical:'Fitness',club:'Club'} as Record<string,string>)[t]??'Inbox')} onReport={m=>{setReport(m);setTab('Schedule')}} onPlayer={setProfile}/>}
  {['Club','Union'].includes(tab)&&<><select aria-label="Choose club" value={club||s.teamId} onChange={e=>setClub(e.target.value)}>{catalog.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select><ClubPulse s={s} id={club||s.teamId} mutate={mutate} onPlayer={setProfile} onClub={openClub}/><details><summary>Registered players</summary>{list(w!.memberships.filter(m=>m.teamId===(club||s.teamId)&&m.active).map(m=>m.playerId))}</details></>}
- {tab==='History'&&<><SeasonScrapbook s={s} onPlayer={setProfile} onClub={openClub}/><CareerSeasonReview s={s} onPlayer={setProfile} onPlanning={()=>setTab('Squad')}/><ShieldPanel s={s}/></>}
+ {tab==='History'&&<History s={s} onPlayer={setProfile} onClub={openClub} plan={()=>setTab('Squad')}/>}
  {p&&tab==='Player'&&<section className="player-full-page world-profile"><button className="secondary" onClick={()=>{setProfile(null);setTab('Squad')}}>← Back to squad</button><WorldPlayerProfile key={p.id} s={s} id={p.id} mutate={mutate} onPlayer={setProfile} onClub={openClub} onPlan={()=>{setProfile(null);setTab('Plans')}} onContract={()=>{setProfile(null);setTab('Contracts')}}/></section>}
  </main></div><XVAnnouncement s={s} mutate={mutate} onPlayer={setProfile}/>{p&&tab!=='Player'&&<Dialog open={!!p} onOpenChange={open=>{if(!open)setProfile(null)}}><DialogContent key={p.id} className="world-profile"><DialogTitle className="sr-only">{p.name} profile</DialogTitle><DialogDescription className="sr-only">Attributes, career and development</DialogDescription><button className="world-close" onClick={()=>setProfile(null)}>Close ×</button><button className="secondary" onClick={()=>setTab('Player')}>Open full profile →</button><WorldPlayerProfile key={p.id} s={s} id={p.id} mutate={mutate} onPlayer={setProfile} onClub={openClub} onPlan={()=>{setProfile(null);setTab('Plans')}} onContract={()=>{setProfile(null);setTab('Contracts')}}/></DialogContent></Dialog>}
  {selectedSquad&&<Dialog open={!!selectedSquad} onOpenChange={open=>{if(!open)mutate(n=>{n.world!.announcement=null})}}><DialogContent className="world-profile world-announcement"><DialogTitle className="sr-only">All Blacks squad announcement</DialogTitle><DialogDescription className="sr-only">Selections by position, first selections, recalls and omissions</DialogDescription><button className="world-close" onClick={()=>mutate(n=>{n.world!.announcement=null})}>Continue to career →</button><span className="eyebrow">{selectedSquad.year} · SELECTION DAY</span><h1>ALL BLACKS<br/>SQUAD ANNOUNCEMENT</h1>{['prop','hooker','lock','loose_forward','scrum_half','fly_half','center','outside_back'].map(pos=><section key={pos}><h2>{pos.replaceAll('_',' ').toUpperCase()}</h2><div className="world-grid">{selectedSquad.ids.filter(id=>all.find(p=>p.id===id)?.position===pos).map(id=><article key={id}><b>{playerName(id)}</b><p>{teamName(registration(s,id,'SR')?.teamId)}</p>{selectedSquad.newCaps.includes(id)&&<span className="world-good">★ FIRST SELECTION</span>}</article>)}</div></section>)}<h2>NEW CAPS</h2>{selectedSquad.newCaps.map(id=><p key={id}><b>{playerName(id)}</b><small>{selectedSquad.reasons[id]}</small></p>)}<h2>RECALLS</h2>{selectedSquad.recalls.map(id=><p key={id}>{playerName(id)}<small>{selectedSquad.reasons[id]}</small></p>)}<h2>MAJOR OMISSIONS</h2>{selectedSquad.omissions.map(x=><p key={x.id}>{playerName(x.id)}<small>{x.reason}</small></p>)}</DialogContent></Dialog>}</div>;
