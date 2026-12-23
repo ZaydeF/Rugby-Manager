@@ -86,7 +86,9 @@ function rugbyKick(m:GameMatch,side:number,forced?:'Cross-kick'|'Long exit'){con
  const landing=Math.min(98,m.field+distance);
  const trace=m.trace?.at(-1);if(trace){trace[12]=1+Math.floor(landing);trace[9]=kicker.shirtNumber??0}
  // A well placed chase can force a hurried clearance even without a direct regain.
- const pressure=contest&&!cross?clamp(.39+chaseEdge-coverEdge+(quality-v.cover)*.009+(d.backfield==='Deep cover'?-.09:0),.06,.5):0;
+ // A touch-finder that stays in play can still pin the receiver in their own 22.
+ const pin=!contest&&!cross&&landing>=78&&leader&&leader.condition.fatigue<40;
+ const pressure=(contest&&!cross||pin)?clamp((pin?.25:.39)+chaseEdge-coverEdge+(quality-v.cover)*.009+(d.backfield==='Deep cover'?-.09:0),.06,.5):0;
  if(contest||cross){if(m.tacticalVersion===25)logTactic(t,'contestable_attempts');const retention=clamp(chaseEdge-coverEdge+(cross?.29:.23)+(quality-70)*.004+(u.aerial-v.aerial)*.004+(d.backfield==='Deep cover'?-.05:d.backfield==='Chase pressure'?.045:0),.08,.57);
   if(random(m)<retention){logTactic(t,'kick_regains');m.field=landing;m.phase=0;t.transition=true;if(m.tacticalVersion===25){t.ballQuality=1;t.disrupted=true;}event(m,side,'kick_regain',`${t.name} reclaim the attacking kick and play on.`);return;}
  }
@@ -281,10 +283,10 @@ function resolveAction(m:GameMatch){
   }
   const fold=dp.book?.fold
   if(m.phase>=1&&fold&&fold!=='Hold'){
-    const edge=trace[8]===1
-    const read=fold==='Wrap'?edge:!edge
-    effects.gain+=read?-.32:.36
-    effects.breaks+=read?-.003:.004
+    // Both touchlines stretch a narrow guard, including the blind side.
+    const read=fold==='Wrap'?trace[8]!==0:trace[8]===0
+    effects.gain+=read?-.22:.27
+    effects.breaks+=read?-.002:.003
     logTactic(d,read?'fold_matched':'fold_exposed')
   }
   if(trace[15]){

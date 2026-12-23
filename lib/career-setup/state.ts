@@ -1,3 +1,7 @@
+import {templates,modelPlan} from '../sim/models143.ts';
+import {setResponsibility} from '../club/staff.ts';
+import {EMPHASES} from '../product/emphases.ts';
+import {setEmphasis} from '../product/weekly.ts';
 import {positionLabel} from '../product/display.ts';
 import {z} from 'zod';
 import type {Season} from '../sim/types.ts';
@@ -12,7 +16,14 @@ export const BACKGROUNDS=['Community player','Provincial player','Professional p
 export const PROFESSIONS=['Coaching','Analysis','Recruitment','Player development'] as const;
 export const IDENTITIES=['Adaptive','Territory & pressure','Power game','High tempo','Transition','Possession control'] as const;
 export const PRESEASONS=['Balanced','Conditioning'] as const;
-export const setupSchema=z.object({version:z.literal(1),name:z.string().trim().min(1).max(80),manager:z.object({firstName:z.string().trim().min(1).max(40),lastName:z.string().trim().min(1).max(40),nationality:z.string().trim().min(1).max(60),playing:z.enum(BACKGROUNDS),profession:z.enum(PROFESSIONS)}),mode:z.enum(['Standard','Quick','Advanced']),year:z.number().int().min(2026).max(9999),seed:z.number().int().min(0).max(4294967295),teamId:z.string().min(1),expectation:z.enum(['Standard','Ambitious','Cautious']),identity:z.enum(IDENTITIES),preseason:z.enum(PRESEASONS),assistantSelection:z.boolean(),assistantSubs:z.boolean(),captain:z.string(),vice:z.string(),meeting:z.enum(['Improve every week','Push for finals','Challenge for the title'])});
+export const DUTIES=['playingPlans','training','preparation','fitness','scouting','renewals'] as const
+export const setupSchema=z.object({
+ model:z.enum(["Squeeze","Stretch","Territory"]).optional(),
+ duties:z.array(z.enum(DUTIES)).max(6).optional(),
+ weekly:z.enum(EMPHASES).optional(),
+ split:z.enum(['4-4','5-3','6-2','7-1']).optional(),
+ penalties:z.enum(['key','all','delegate']).optional(),
+ version:z.literal(1),name:z.string().trim().min(1).max(80),manager:z.object({firstName:z.string().trim().min(1).max(40),lastName:z.string().trim().min(1).max(40),nationality:z.string().trim().min(1).max(60),playing:z.enum(BACKGROUNDS),profession:z.enum(PROFESSIONS)}),mode:z.enum(['Standard','Quick','Advanced']),year:z.number().int().min(2026).max(9999),seed:z.number().int().min(0).max(4294967295),teamId:z.string().min(1),expectation:z.enum(['Standard','Ambitious','Cautious']),identity:z.enum(IDENTITIES),preseason:z.enum(PRESEASONS),assistantSelection:z.boolean(),assistantSubs:z.boolean(),captain:z.string(),vice:z.string(),meeting:z.enum(['Improve every week','Push for finals','Challenge for the title'])});
 export type Setup=z.infer<typeof setupSchema>;
 export const careerSchema=z.object({version:z.literal(1),setup:setupSchema,started:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),legacy:z.boolean(),reputation:z.number().min(0).max(100),processed:z.array(z.string().max(100)).max(10000),focuses:z.array(z.object({position:z.string().max(40),status:z.enum(['active','complete','cancelled']),candidates:z.array(z.string()).max(3)})).max(8)});
 export type CareerIdentity=z.infer<typeof careerSchema>;
@@ -37,10 +48,20 @@ export function installSetup(s:Season,value:Setup){const v=setupSchema.parse(val
  const c:CareerIdentity={version:1,setup:{...v,captain,vice},started:dateOf(s),legacy:false,reputation:35+BACKGROUNDS.indexOf(v.manager.playing)*10,processed:[],focuses:a.needs.map(g=>({position:g.position,status:'active',candidates:[]}))};s.careerIdentity=c;
  const p=ensurePulse(s);p.captain=captain;p.vice=vice;const o=objective(s);o.target=Math.max(1,Math.min(catalog.teams.filter(t=>t.competition===s.world!.primary).length,o.predicted+(v.expectation==='Ambitious'?-1:v.expectation==='Cautious'?2:1)));
  o.youth=Math.round(o.youth*(v.expectation==='Ambitious'?1.2:v.expectation==='Cautious'?.8:1));
- s.rugbyPlan=identityPlan(v.identity);plans(s).assistantSelection=v.assistantSelection;plans(s).assistantSubs=v.assistantSubs;
+ if(v.weekly)setEmphasis(s,v.weekly)
+ for(const duty of new Set(v.duties))setResponsibility(s,duty,true)
+ if(v.penalties)s.penaltyMode=v.penalties
+ if(v.split){
+  s.benchSplit=v.split
+  s.selection=autoSelect(projected(s).players.filter(p=>p.squad_id===s.teamId),s.condition,v.split)
+ }
+ s.rugbyPlan=identityPlan(v.identity)
+ const model=v.mode==='Advanced'&&templates.find(x=>x.label===v.model)
+ if(model)s.rugbyPlan=modelPlan(structuredClone(DEFAULT_RUGBY),model)
+ plans(s).assistantSelection=v.assistantSelection;plans(s).assistantSubs=v.assistantSubs;
  // Existing readiness plans and coaching focuses carry the programme into daily play.
  for(const id of ids){if(v.preseason==='Conditioning'&&s.world!.readiness?.[id])s.world!.readiness[id].plan='Conditioning';const ambition=v.meeting==='Challenge for the title'?1:v.meeting==='Push for finals'?6:o.predicted;const delta=ambition+3<o.predicted?-1:1;s.condition[id].morale=Math.max(0,Math.min(100,s.condition[id].morale+delta));}
- addStory(s,{id:'career-welcome',category:'Club',title:`Welcome, ${v.manager.firstName} ${v.manager.lastName}`,text:`${v.name} · ${v.identity}. Board target: top ${o.target}. ${v.meeting}.`,players:[captain,vice],clubs:[s.teamId],important:true});
+ addStory(s,{id:'career-welcome',category:'Club',title:`Welcome, ${v.manager.firstName} ${v.manager.lastName}`,text:`${v.name} · ${model?model.label:v.identity}. Board target: top ${o.target}. ${v.meeting}. Bench: ${s.benchSplit??"5-3"}. Weekly focus: ${v.weekly??"Balanced"}.`,players:[captain,vice],clubs:[s.teamId],important:true});
  addStory(s,{id:'career-squad',category:'Selection',title:'Your assistant’s squad assessment',text:`Strongest group: ${positionLabel(a.strongest.position)}. Depth priorities: ${a.needs.map(g=>positionLabel(g.position)).join(', ')}. ${a.contracts.length} contracts expire by next season.`,players:a.stars.map(p=>p.id),clubs:[s.teamId],important:true});
  addStory(s,{id:'career-preseason',category:'Development',title:'Preseason programme confirmed',text:`${v.preseason} programme. ${v.preseason==='Conditioning'?'Squad conditioning plans are active.':v.preseason==='Balanced'?'Existing balanced recovery and training remain active.':'Individual coaching focuses have been set.'} Review individual needs in Fitness and Development.`,players:[],clubs:[s.teamId],important:false});
 }

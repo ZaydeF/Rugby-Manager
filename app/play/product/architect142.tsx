@@ -8,17 +8,13 @@ import {plan,STRIKES,type RugbyPlan,type Strike} from '@/lib/sim/rugby'
 import {formations,calls,emptyBook,type Book,guards,lanes,F} from '@/lib/sim/fieldbook'
 import {signals,sample} from '@/lib/sim/analysis8'
 import {updateRugby} from '@/lib/sim/engine'
-import {identity,canonicalTactics,advice} from '@/lib/sim/tactics25'
+import {canonicalTactics,advice} from '@/lib/sim/tactics25'
 import {tendency} from '@/lib/sim/habits141'
 import './architect142.css'
 const names=(id:string)=>catalog.teams.find(t=>t.id===id)?.name
 type Props={s:Season;mutate:(f:(s:Season)=>void)=>void;go:(tab:string)=>void}
 const map={Base:[2,2,2,2],'1-3-3-1':[1,3,3,1],'2-4-2':[2,4,2],'1-3-2-2':[1,3,2,2]}
-const templates=[
- {label:'Squeeze',attack:'Forward power',shape:'2-4-2',fold:'Anchor',plays:['power','midfield','exit'],sequence:['Carry tight','Carry tight','Short side'],def:'Aggressive line speed',detail:'Keep the pack connected. Repeating narrow carries leaves fewer runners wide.'},
- {label:'Stretch',attack:'Wide shape',shape:'1-3-3-1',fold:'Wrap',plays:['screen','tip','cross'],sequence:['Carry tight','Second receiver','Play wide'],def:'Drift',detail:'Fix the middle then play beyond it. Extra passes expose handling errors.'},
- {label:'Territory',attack:'Kick pressure',shape:'1-3-2-2',fold:'Hold',plays:['exit','blindside','cross'],sequence:['Base plan','Short side','Base plan'],def:'Blitz',detail:'Chase contestable kicks. A missed first tackle exposes the space behind.'}
-] as const
+import {templates,modelPlan} from '@/lib/sim/models143'
 export function Architect({s,mutate,go}:Props){
  const m=s.activeMatch,side=m?.teams.findIndex(t=>t.id===s.teamId)??-1,t=m?.teams[side],p=plan(t?.rugby??s.rugbyPlan),b=p.book??emptyBook(),seq=b.sequence??['Base plan','Base plan','Base plan']
  const [phase,set]=useState(0),[shirt,select]=useState(9),[undo,remember]=useState<RugbyPlan|null>(null)
@@ -45,7 +41,7 @@ export function Architect({s,mutate,go}:Props){
  {lead?<><p>In {report?.games.length} matches, opponents gained the line on {lead.t.gains} of {lead.t.carries} carries through the {lead.label} in midfield and attack zones.</p><button disabled={locked} onClick={()=>patch({rules:b.rules.map((c,i)=>i===5||i===6?lead.call:c)})}>Target {lead.label} in both zones</button></>:<p>Waiting for evidence: at least 15 carries in one channel over two or more matches. Leave the plan flexible.</p>}
  </section>
 <section><header><strong>Game model</strong><button disabled={!undo||locked} onClick={()=>undo&&apply(undo)}>Undo</button></header>
- <div className="choices142">{templates.map(x=><button disabled={locked} key={x.label} aria-pressed={p.attack===x.attack} onClick={()=>apply({...identity(p,x.attack),defence:x.def,plays:[...x.plays],book:{...b,formation:x.shape,fold:x.fold,sequence:[...x.sequence],defence:x.def}})}>{x.label}</button>)}</div>
+ <div className="choices142">{templates.map(x=><button disabled={locked} key={x.label} aria-pressed={p.attack===x.attack} onClick={()=>apply(modelPlan(p,x))}>{x.label}</button>)}</div>
  <p>{templates.find(x=>x.attack===p.attack)?.detail??'Start with your current plan or apply a model. Zone rules take priority over the opening sequence.'}</p>
  <label>Forward pods<select disabled={locked} value={b.formation} onChange={e=>patch({formation:e.target.value as Book['formation']})}>{formations.map(x=><option key={x}>{x}</option>)}</select></label>
  <h3>Opening sequence</h3>

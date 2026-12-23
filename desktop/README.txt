@@ -1,4 +1,4 @@
-RUGBY MANAGER | 14.2 The Rugby Architect
+RUGBY MANAGER | 14.3 The Rugby Architect
 
 From a GitHub checkout on Windows: install Node.js 24 and double-click
 Play-Rugby-Manager.cmd in the project root. First launch downloads dependencies.

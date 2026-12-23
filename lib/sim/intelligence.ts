@@ -1,6 +1,7 @@
 import type {GameMatch,Side,IntelligenceSample,Season,MatchMemory,SimPlayer} from './types.ts';
 import {plan,personnel,type RugbyPlan} from './rugby.ts';
 import {richSkill} from './skill.ts';
+import {readAttack} from './broadcast143.ts';
 import {advice} from './tactics25.ts';
 
 export function snapshot(m:GameMatch,side:number):IntelligenceSample {
@@ -28,7 +29,7 @@ export function briefing(own:Side,opponent:Side){const p=plan(own.rugby),ps=own.
  return {notes,risks,bench:replacements.length?`${replacements.map(p=>p.name).join(', ')} offer fresh front-row cover. Their scrum unit is ${bench.scrum>=u.scrum-3?'competitive with the starting unit':'a step down from the starting unit'}; use freshness and the score to time changes.`:'No replacement front row selected. Review bench balance.'};
 }
 export function diagnosis(m:GameMatch,side:number){const t=m.teams[side],d=m.teams[1-side],l=t.tacticalLog??{},other=d.tacticalLog??{},n=l.carry_attempts??0,ret=l.retained_carries??0;const suggestions:{title:string;text:string;patch:Partial<RugbyPlan>}[]=[];const base=advice(t);if(base)suggestions.push({title:'Ball security',...base});
- if((d.stats.linebreaks>=4||other['group_backs_breaks']>=3)&&plan(t.rugby).defence!=='Protect edges')suggestions.push({title:'Defensive cover',text:`${d.name} have made ${d.stats.linebreaks} line breaks. Protecting the edges can reduce wide breaks, but leaves more room through the middle.`,patch:{defence:'Protect edges'}});
+ if((d.stats.linebreaks>=4||other['group_backs_breaks']>=3)&&plan(t.rugby).defence!=='Protect edges')suggestions.push({title:'Defensive cover',text:`${d.name} have made ${d.stats.linebreaks} line breaks. Protecting the edges can reduce wide breaks, but leaves more room through the middle.`,patch:{defence:'Protect edges',...(t.rugby?.book?{book:{...t.rugby.book,defence:'Protect edges'}}:{})}});
  if((l.contestable_attempts??0)>=5&&(l.kick_regains??0)/(l.contestable_attempts||1)<.2&&plan(t.rugby).kicking==='Contestable')suggestions.push({title:'Kick return',text:`Only ${l.kick_regains??0} regains from ${l.contestable_attempts} contestable kicks. Territorial kicking trades the aerial contest for distance.`,patch:{kicking:'Territorial',box:'Rare'}});
  if(t.stats.lineouts+t.stats.lineoutsLost>=4&&t.stats.lineoutsLost/(t.stats.lineouts+t.stats.lineoutsLost)>.3&&plan(t.rugby).throw!=='Short')suggestions.push({title:'Lineout security',text:`${t.stats.lineoutsLost} of ${t.stats.lineouts+t.stats.lineoutsLost} own throws were lost. A short front throw and secure ball reduce ambition.`,patch:{throw:'Short',lineoutTarget:'Front',lineoutBall:'Secure'}});
  const total=m.teams.reduce((n,t)=>n+t.stats.territorySeconds,0),territory=Math.round(t.stats.territorySeconds/Math.max(1,total)*100);
@@ -39,11 +40,15 @@ export function aiDecision(m:GameMatch,side:number){const t=m.teams[side],p=plan
  if(m.minute>=60&&margin>7&&p.kicking!=='Territorial')return {reason:`Protecting a ${margin}-point lead: longer exits and territorial kicks.`,patch:{exit:'Long exits',kicking:'Territorial',penalty:'Posts'} as Partial<RugbyPlan>};
  if(m.minute>=60&&margin< -7&&p.receipt!=='Counterattack')return {reason:`Chasing a ${-margin}-point deficit: quicker launch ball and counterattacks.`,patch:{receipt:'Counterattack',lineoutBall:'Quick',penalty:'Corner',tempo:2} as Partial<RugbyPlan>};
  const fatigue=snapshot(m,side).fatigue;if(fatigue>32&&(p.tempo??t.tactics.tempo)===2)return {reason:`The on-field group is tiring; lowering tempo to protect execution.`,patch:{tempo:1} as Partial<RugbyPlan>};
+ if(m.minute<60&&m.tacticalVersion===25){
+  const read=readAttack(m,side)
+  if(read)return read
+ }
  // Respond to observed plays, never the opponent's hidden plan.
  const attacks=m.events.filter(e=>e.side!==side&&e.context&&e.kind==='linebreak');
  const wide=attacks.filter(e=>e.context?.zone==='Edges').length;
  if(wide>=3&&wide>attacks.length/2&&p.defence!=='Protect edges')
-  return {reason:wide+' breaks on the edges. Spread the defence and concede some midfield space.',patch:{defence:'Protect edges',contest:'Fan out'} as Partial<RugbyPlan>};
+  return {reason:wide+' breaks on the edges. Spread the defence and concede some midfield space.',patch:{defence:'Protect edges',contest:'Fan out',...(p.book?{book:{...p.book,defence:'Protect edges'}}:{})} as Partial<RugbyPlan>};
  const other=m.teams[1-side].tacticalLog??{};
  if(kickCount(other)>=8&&(other.kick_regains??0)>=3&&p.backfield!=='Deep cover')
   return {reason:'Three or more opposition kick regains. Drop cover behind the line.',patch:{backfield:'Deep cover'} as Partial<RugbyPlan>};

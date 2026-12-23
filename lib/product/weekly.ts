@@ -6,7 +6,8 @@ import {catalog,registration,worldPlayers,availability} from '../world/catalog.t
 import {calendarDate} from '../world/calendar.ts';
 import {addStory,ensurePulse,selectionDilemmas} from '../world/pulse.ts';
 import {oppositionReport} from '../sim/intelligence.ts';
-export const EMPHASES=['Balanced','Recovery','Conditioning','Attack','Defence','Set piece','Breakdown','Kicking / territory','Skills','Match preparation'] as const;
+import {EMPHASES} from './emphases.ts';
+export {EMPHASES};
 export type Emphasis=typeof EMPHASES[number];
 const familiarity=z.object({attack:z.number().min(0).max(100),defence:z.number().min(0).max(100),kicking:z.number().min(0).max(100),setPiece:z.number().min(0).max(100)});
 export const weeklySchema=z.object({version:z.literal(1),clubs:z.record(z.object({emphasis:z.enum(EMPHASES),trained:z.enum(EMPHASES).optional(),familiarity,applied:z.string().max(30),signature:z.string().max(1000)})),reports:z.array(z.string().max(180)).max(300),lastResult:z.string().max(180)});
