@@ -1,3 +1,4 @@
+import {book} from './careers141.ts';
 import {namingDesk} from './player-names.ts';
 import type {Season} from '../sim/types.ts';
 import type {WorldPlayer} from './types.ts';
@@ -10,7 +11,7 @@ import {reserved} from '../market/engine.ts';
 import {ensureProvincialContracts} from './provincial-contracts.ts';
 
 import {roots,offer,routes,type Route,type Journey} from './generations.ts';
-export type ClassBoard={journeys?:Record<string,Journey>;shortlist?:string[];year:number;visits:string[];picks:string[];clubs:Record<string,string>;focus?:string};
+export type ClassBoard={circuit?:string;journeys?:Record<string,Journey>;shortlist?:string[];year:number;visits:string[];picks:string[];clubs:Record<string,string>;focus?:string};
 export const roles=['prop','hooker','lock','loose_forward','scrum_half','fly_half','center','outside_back'];
 export function board(s:Season){return s.world!.classes?.find(x=>x.year===s.year)}
 export function prospects(s:Season){
@@ -40,18 +41,19 @@ export function prospects(s:Season){
   const style=labels[strength[0]]??'Strong '+strength[0].replaceAll('_',' ');
   const unit=worldPlayers(s).filter(q=>q.position===position&&registered.has(q.id)&&!s.world!.players[q.id].retired);
   const cover=unit.length,ending=unit.filter(q=>(comp==='NPC'?s.world!.provincialContracts?.[q.id]?.endYear??s.management!.players[q.id].contractEnd:s.management!.players[q.id].contractEnd)<=s.year+1).length;
+  const origin=roots(s,player,team),scouted=board(s)?.circuit===origin.source;
   const tested=board(s)?.visits.includes(id)??false;
   const judging=s.coaching?.clubs[team]?.staff.find(c=>c.role==='Head of Youth Development')?.judging??10;
-  const noise=(r('estimate')-.5)*(tested?9:26)*(1.2-(judging+staffQuality(s,'Head Scout'))/65);
+  const noise=(r('estimate')-.5)*(tested?scouted?7:9:scouted?16:26)*(1.2-(judging+staffQuality(s,'Head Scout'))/65);
   const estimate=clamp(Math.round((skills.savePA+noise-(comp==='SR'?52:43))/4.4)/2,.5,5);
   // Each repetition is an observation, not an attribute reveal or a growth bonus.
   const trials=strength.map(k=>({skill:k,success:Array.from({length:10},(_,n)=>r(k+'-rep-'+n)<rich[k]/100).filter(Boolean).length}));
   const need=(club:string)=>s.world!.memberships.filter(m=>m.active&&m.teamId===club&&positions.get(m.playerId)===position&&!s.world!.players[m.playerId]?.retired).length+roll(s.seed,id+club)*2;
   const rival=opponents.filter(t=>!rivals.has(t.id)).map(t=>({id:t.id,value:need(t.id)})).sort((a,b)=>a.value-b.value)[0]?.id??'';
   if(rival)rivals.add(rival);
-  const origin=roots(s,player,team);
-  const confidence=clamp(Math.round((tested?64:28)+(judging+staffQuality(s,'Head Scout'))*.65),15,95);
-  return {player,origin,rival,confidence,style,cover,ending,estimate,temperament,tested,trials,strong:strength[0],weak:strength.at(-1)!,ready:ca>=(comp==='SR'?67:61),rank:(ca+noise)*.38+(estimate*8)*.62+Math.max(0,[6,3,4,5,3,3,3,5][i]-cover+ending)*1.6};
+
+  const confidence=clamp(Math.round((tested?scouted?70:64:scouted?47:28)+(judging+staffQuality(s,'Head Scout'))*.65),15,95);
+  return {player,origin,scouted,rival,confidence,style,cover,ending,estimate,temperament,tested,trials,strong:strength[0],weak:strength.at(-1)!,ready:ca>=(comp==='SR'?67:61),rank:(ca+noise)*.38+(estimate*8)*.62+Math.max(0,[6,3,4,5,3,3,3,5][i]-cover+ending)*1.6};
  });
 }
 function editable(s:Season){
@@ -62,6 +64,13 @@ function saveBoard(s:Season){
  const w=s.world!,x=board(s)??{year:s.year,visits:[],picks:[],clubs:{}};
  if(!board(s))(w.classes??=[]).push(x);
  return x as ClassBoard;
+}
+export function scoutCircuit(s:Season,source:string){
+ editable(s)
+ if(board(s)?.circuit||!prospects(s).some(x=>x.origin.source===source))throw Error('Choose one available scouting circuit each season.')
+ saveBoard(s).circuit=source
+ const reports=prospects(s).filter(x=>x.scouted)
+ addStory(s,{id:'circuit-'+s.teamId+'-'+s.year,category:'Development',important:false,clubs:[s.teamId],players:[],title:source+' · scout debrief',text:reports.map(x=>x.player.name+' ('+x.origin.town+'): '+x.style+', '+x.confidence+'% confidence').join(' · ')+'. Review the updated scholarship board before offering a trial.'})
 }
 export function visit(s:Season,id:string){
  editable(s);
@@ -108,6 +117,11 @@ export function commitClass(s:Season,picks:string[],focus:string,register:(s:Sea
   }
   for(const x of rows)if(!picks.includes(x.player.id)&&!x.rival)delete destinations[x.player.id];
  }
+ const files=book(s).files;
+ for(const x of rows)if(!picks.includes(x.player.id)&&(x.scouted||x.tested||bids?.ids.includes(x.player.id))){
+ files.unshift({year:s.year,club:s.teamId,id:x.player.id,pick:picks[0]??'',stars:x.estimate,confidence:x.confidence,style:x.style,signed:destinations[x.player.id]??'',shortlisted:!!bids?.ids.includes(x.player.id)})
+ }
+ files.splice(120);
  record.picks=[...picks];record.focus=focus;record.clubs=destinations;
  for(const {player:p} of rows){
   const club=destinations[p.id];w.generated.push(p);

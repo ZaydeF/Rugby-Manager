@@ -33,6 +33,10 @@ export default function SquadDynamics({s,mutate,onPlayer}:Props){
  <header><div><small>{nameOf(s.teamId)} / {s.year}</small><h2>Dressing room</h2></div>
  <div><small>Meetings</small><strong>{meetings}</strong></div><div><small>Open plans</small><strong>{plans}</strong></div><div><small>Morale</small><strong>{Math.round(own.reduce((n,p)=>n+s.condition[p.id].morale,0)/Math.max(1,own.length))}%</strong></div>
  {(['captain','vice'] as const).map(role=><label key={role}><small>{role==='captain'?'Captain':'Vice-captain'}</small><select aria-label={role==='captain'?'Club captain':'Club vice-captain'} disabled={!!s.activeMatch} value={pulse[role]} onChange={e=>mutate(n=>setCaptain(n,e.target.value,role))}><option value="">Not appointed</option>{own.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>)}</header>
+ <details className="trend141"><summary>Leadership &amp; mentoring · {own.filter(p=>people[p.id]?.mentor).length} / 3 pairs</summary>
+ {['Captain','Vice-captain','Senior voice'].map(rank=><div className="log141" key={rank}><b>{rank}</b><div>{own.filter(p=>standing(s,p.id)===rank).map(p=><button key={p.id} onClick={()=>onPlayer(p.id)}>{p.name}</button>)}</div></div>)}
+ {own.filter(p=>people[p.id]?.mentor).map(p=><div key={p.id} className="log141"><button onClick={()=>onPlayer(people[p.id].mentor!)}>{names.get(people[p.id].mentor!)}</button> → <button onClick={()=>onPlayer(p.id)}>{p.name}</button><span>{people[p.id].sessions??0} / 6 credits</span></div>)}
+ <p>Choose a player aged 24 or younger and open Relationships to assign a mentor.</p></details>
  <div className="roomGrid"><section>
  <nav>{['All','Meetings','Leaders','At risk'].map(k=><button key={k} aria-pressed={filter===k} onClick={()=>{setFilter(k);select('')}}>{k}</button>)}</nav>
  <input type="search" placeholder="Find squad player" aria-label="Find squad player" value={query} onChange={e=>search(e.target.value)}/>

@@ -2,7 +2,7 @@ import {Headshot} from './headshot';
 import {useState} from 'react';
 import type {Season} from '@/lib/sim/types';
 import {worldPlayers,ledger,catalog,registration} from '@/lib/world/catalog';
-import {board,prospects,visit} from '@/lib/world/combine';
+import {board,prospects,visit,scoutCircuit} from '@/lib/world/combine';
 import {standing,offer,progress,pivots,roots,conversion,routes,targets,minutes,type Route} from '@/lib/world/generations';
 import {makeOffers} from '@/lib/world/engine';
 import {positionLabel} from '@/lib/product/display';
@@ -10,6 +10,7 @@ import {StarRating} from '../stars';
 import {payroll} from '@/lib/management/state';
 import {reserved} from '@/lib/market/engine';
 
+import {Files} from "./living141";
 export function Combine({s,mutate,open,go}:{s:Season;mutate:(f:(n:Season)=>void)=>void;open:(id:string)=>void;go:(tab:string)=>void}){
  const [index,setIndex]=useState(0),[choices,setChoices]=useState<string[]>([]),[year,setYear]=useState(s.year);
  const [pledges,setPledges]=useState<Record<string,Route>>({});
@@ -29,7 +30,7 @@ export function Combine({s,mutate,open,go}:{s:Season;mutate:(f:(n:Season)=>void)
  const track=standing(s);
  const due=(w.classes??[]).flatMap(b=>b.picks).filter(id=>registration(s,id,w.primary)?.teamId===s.teamId&&(w.primary==='NPC'?w.provincialContracts?.[id]?.endYear??s.management!.players[id].contractEnd:s.management!.players[id].contractEnd)<=s.year);
  const reserves=rows.filter(r=>!choices.includes(r.player.id)).sort((a,b)=>b.rank-a.rank).slice(0,2);
- return <section className="panel d-combine">
+ return <section className="panel d-combine"><Files s={s} open={open}/>
  <header className="section-heading"><div><span className="eyebrow">ACADEMY   /   PLAYER INTAKE</span><h2>Scholarship class of {year}</h2></div>
  <select aria-label="Intake year" value={year} onChange={e=>setYear(+e.target.value)}>{[s.year,...(w.classes??[]).filter(b=>b.year!==s.year&&b.picks.length).map(b=>b.year).reverse()].map(x=><option key={x}>{x}</option>)}</select></header>
  {due.length>0&&<button className="text-link" onClick={()=>go('Contracts')}>Expiring this year · {due.map(id=>roster.get(id)?.name).join(', ')} → Contracts</button>}
@@ -46,10 +47,12 @@ export function Combine({s,mutate,open,go}:{s:Season;mutate:(f:(n:Season)=>void)
  <div className="world-table-wrap"><table className="world-table"><thead><tr>{['Player','Position','Signed by','Current club','U21 min','Senior min','Tries','Latest review'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>
  {archive.map(({player:q,senior,youth,tries})=><tr key={q.id}><td><button className="academy-link" onClick={()=>open(q.id)}><Headshot seed={s.seed} id={q.id}/>{q.name}</button>{prior.picks.includes(q.id)&&<small className="d-positive">{prior.focus===q.id?'Lead scholarship':'Your pick'}</small>}</td><td>{positionLabel(q.position)}</td><td>{club(prior.clubs[q.id])}</td><td>{club(registration(s,q.id,w.primary)?.teamId)}</td><td>{Math.round(youth)}</td><td>{Math.round(senior)}</td><td>{tries}</td><td><details><summary>{prior.journeys?.[q.id]?.reviews.at(-1)?.reason??'Awaiting review'}</summary>{prior.journeys?.[q.id]?.reviews.map(r=><small key={r.year}>{r.year} · {Math.floor(r.senior)} senior / {Math.floor(r.youth)} U21 · {r.reason}</small>)}</details></td></tr>)}
  </tbody></table></div><button className="primary" onClick={()=>go('Youth')}>Plan development minutes →</button></>:<>
+ <div className="circuit141"><div><b>{current?.circuit??'Assign your regional scout'}</b><small>{current?.circuit?'Scouting complete · reports updated. Private trials can refine them further.':'One circuit per year. Improve the estimates for everyone on that circuit before using private trials.'}</small></div>
+ {!current?.circuit&&Array.from(new Set(rows.map(x=>x.origin.source))).map(source=><button key={source} disabled={!!s.activeMatch} title={rows.filter(x=>x.origin.source===source).map(x=>x.player.name).join(', ')} onClick={()=>mutate(n=>scoutCircuit(n,source))}>{source} · {rows.filter(x=>x.origin.source===source).length}</button>)}</div>
  <div className="d-class-head"><strong>8 prospects</strong><strong>{3-visits} private {visits===2?'trial':'trials'} left</strong><strong>{choices.length} / 2 selected</strong><small title="Last four intakes. Delivered commitments help win contested offers; missed ones hurt.">Trust · {track.delivered} kept / {track.missed} missed · {track.trust>0?'Helpful':track.trust<0?'Under scrutiny':'Neutral'}</small></div>
  <div className="d-class"><div>{rows.map((x,i)=><button key={x.player.id} className="d-candidate" aria-pressed={i===index} onClick={()=>setIndex(i)}><Headshot seed={s.seed} id={x.player.id}/><span>{choices.includes(x.player.id)?'✓ ':''}{x.player.name}<small>{positionLabel(x.player.position)} · {x.player.age} · {x.player.nation}</small></span><div><StarRating value={x.estimate}/><small>{choices.includes(x.player.id)?path(x.player.id):x.tested?'Assessed':'Early projection'}</small></div></button>)}</div>
  <article><Headshot seed={s.seed} id={p.id}/><span className="eyebrow">{positionLabel(p.position)}  /  {row.temperament}</span><h2>{p.name}</h2>
- <div className="g-origin"><b>{row.origin.town}</b> · {row.origin.source}<small>Values {row.origin.priority.toLowerCase()} · {row.confidence}% scouting confidence</small><progress value={row.confidence} max={100}/><small>{offer(s,p,row.cover,row.rival,true,path(p.id),row.tested).competing?'Also considering '+club(row.rival):'No competing offer'}</small></div>
+ <div className="g-origin"><b>{row.origin.town}</b> · {row.origin.source}{row.scouted?' · Scout attended':''}<small>Values {row.origin.priority.toLowerCase()} · {row.confidence}% scouting confidence</small><progress value={row.confidence} max={100}/><small>{offer(s,p,row.cover,row.rival,true,path(p.id),row.tested).competing?'Also considering '+club(row.rival):'No competing offer'}</small></div>
  <p className="d-fit">{row.style} · {row.cover} senior players in this unit, {row.ending} out of contract by next year.</p>
  <p>{row.ready?'Could compete for senior minutes.':'Needs development minutes.'} Strongest signal: {row.strong.replaceAll('_',' ')}. {row.tested?'Work on '+row.weak.replaceAll('_',' ')+'.':'Use a private trial to investigate.'}</p>
  {row.tested?<><small>Successful repetitions · ten attempts per drill</small>{row.trials.map(t=><div className="d-reps" key={t.skill}><span>{positionLabel(t.skill)}</span><progress value={t.success} max={10}/><b>{t.success}/10</b></div>)}</>:<button className="secondary" disabled={!!s.activeMatch||visits>=3} onClick={()=>mutate(n=>visit(n,p.id))}>Run private trial</button>}

@@ -9,6 +9,7 @@ export const replies=['Explain selection','Promise 40 minutes','Challenge for a 
 type Answer=typeof replies[number];
 const count=z.number().int().nonnegative(),mark=z.number().min(0).max(100);
 const person=z.object({
+ mentor:z.string().optional(),sessions:count.max(6).optional(),meeting:count.optional(),
  trust:mark,respect:mark,window:z.array(z.number().min(0).max(120)).max(4),
  praised:count.optional(),asked:count,ask:z.string().optional(),wait:count,
  plan:z.object({target:z.enum(['Minutes','Form']),games:count.max(3),chance:z.boolean().optional(),minutes:z.number().nonnegative()}).optional(),
@@ -125,6 +126,11 @@ export function checkRoom(s:Season,f:Fixture,m:GameMatch){
   if(availability(s,id,f.round)!=='AVAILABLE'||p?.injured&&minutes<20||
    plan&&plan.until>=date&&(plan.mode==='Extra recovery'||plan.minutes<20))continue;
   r.window.push(Math.round(minutes));if(r.window.length>4)r.window.shift();
+  if(r.mentor&&ids.includes(r.mentor)&&availability(s,r.mentor,f.round)==='AVAILABLE'&&(r.sessions??0)<6){
+    const shared=minutes>=15&&(side.players[r.mentor]?.stats.minutes??0)>=15
+    r.sessions=Math.min(6,(r.sessions??0)+(shared?2:1))
+    if(r.sessions===6)note(s,id,'Mentoring completed','Six credits earned. The next development review will weigh the work with '+worldPlayers(s).find(x=>x.id===r.mentor)?.name+'.',date)
+  }
   if(r.plan){
    const q=r.plan;q.games++;q.minutes+=minutes;if(minutes>=20)q.chance=true;
    if(q.target==='Minutes'&&q.minutes>=40)settle(s,id,r,'Kept',date);
@@ -174,6 +180,7 @@ export function resetRoom(s:Season){
  for(const [id,r] of Object.entries(room.people)){
   if(!ownIds(s).includes(id)){delete room.people[id];continue}
   r.trust=Math.round(60+(r.trust-60)*.65);r.respect=Math.round(60+(r.respect-60)*.65);
+  delete r.mentor;delete r.sessions;delete r.meeting;
   r.window=[];r.wait=0;r.recovered=false;delete r.rival;delete r.ask;delete r.plan;
  }
 }
@@ -182,4 +189,37 @@ export function renewal12(s:Season,id:string,club:string){
  if(!r||room?.club!==club||club!==s.teamId||s.management?.players[id]?.clubId!==club)return 1;
  const weight=(60-r.trust)*.003+(60-r.respect)*.001;
  return 1+clamp(weight*(1+(60-traits(s,id).Loyalty)/150),-.025,.04);
+}
+
+export function mentors(s:Season,id:string){
+ const ids=new Set(ownIds(s)),all=worldPlayers(s),player=all.find(x=>x.id===id),w=s.world!,room=w.room
+ if(!player||!ids.has(id)||w.players[id].retired||(worldAge(s,player)??99)>24)return []
+ const taken=new Set(Object.values(room?.people??{}).map(p=>p.mentor).filter(Boolean))
+ return all.filter(p=>ids.has(p.id)&&p.id!==id&&!taken.has(p.id)&&!w.players[p.id].retired&&(worldAge(s,p)??0)>=27&&
+ (p.position===player.position||standing(s,p.id)!=='Squad')).sort((a,b)=>Number(b.position===player.position)-Number(a.position===player.position)||a.name.localeCompare(b.name))
+}
+export function pair(s:Season,id:string,mentor:string){
+ const w=s.world!,room=roomOf(s),choice=mentors(s,id).find(p=>p.id===mentor)
+ if(!choice||s.activeMatch||w.phase!==w.primary||s.champion||room.people[id]?.mentor||Object.values(room.people).filter(p=>p.mentor).length>=3)throw Error('Choose an available mentor and one of three open places.')
+ const r=room.people[id]??=fresh()
+ r.mentor=mentor;r.sessions=0
+ note(s,id,'Mentoring',choice.name+' will work with me until the season ends. We progress faster when we both play.')
+}
+export const meetings=['Discuss ambitions','Set a performance target','Offer 40 minutes'] as const
+export function talk(s:Season,id:string,action:typeof meetings[number]){
+ const w=s.world!,room=roomOf(s)
+ if(!meetings.includes(action)||!ownIds(s).includes(id)||s.activeMatch||w.phase!==w.primary||s.champion||w.players[id].retired)throw Error('Meetings are available during your competition.')
+ const r=room.people[id]??=fresh()
+ if(r.ask||r.plan||r.meeting===s.year)throw Error('Complete the existing conversation first. One proactive meeting per season.')
+ const t=traits(s,id)
+ if(action!=='Discuss ambitions'){
+  if(Object.values(room.people).filter(x=>x.ask||x.plan).length>=2)throw Error('Resolve an open promise first.')
+  r.plan={target:action==='Offer 40 minutes'?'Minutes':'Form',games:0,minutes:0}
+  note(s,id,action,r.plan.target==='Minutes'?'I’ll count on 40 minutes over my next three available games.':'Give me 20 minutes in a game and I’ll aim for a 7.0 rating. Three available games to do it.')
+ }else{
+  const restless=t.Ambition>65&&(r.window.reduce((n,v)=>n+v,0)<100)
+  change(s,id,r,restless?0:1,restless?1:0,0)
+  note(s,id,action,restless?'I need a bigger role. If there’s no path here, I’ll listen to other clubs.':t.Loyalty>65?'I’d like to build a career here. Keep me in the loop about selection.':'I want honest feedback. Judge me on what I do when I play.')
+ }
+ r.meeting=s.year
 }

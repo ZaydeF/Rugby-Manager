@@ -13,6 +13,7 @@ export function Headshot({seed,id}:{seed:number;id:string}){
  'M22 46L19 23Q19 14 28 14L30 9L70 9L71 14Q82 13 80 26L77 45L71 25H29Z',
  'M22 42Q15 14 50 13Q82 12 78 43L73 31Q47 11 26 34Z'
  ]);
+ const iris=pick('eyes',['#25212a','#563827','#465e6c','#36514a'])
  const width=.88+r('jaw')*.20,tilt=r('brows')*6-3,smile=66+r('smile')*8;
  return <svg className="academy-face" viewBox="0 0 100 112" aria-hidden="true">
  <rect width="100" height="112" fill={pick('bg',['#385267','#475a71','#366260','#454660'])}/>
@@ -28,12 +29,13 @@ export function Headshot({seed,id}:{seed:number;id:string}){
  {[1,-1].map(k=><g key={k} transform={`translate(50 0) scale(${k} 1)`}>
  <path fill={hair} d={`M5 43L6 39L18 ${37+tilt}L23 41L17 ${40+tilt}Z`}/>
  <path fill="#f5e6d6" d="M7 47Q13 41 20 46Q15 51 7 47Z"/>
- <circle fill="#25212a" cx="13.5" cy="46.1" r="2.65"/>
+ <circle fill={iris} cx="13.5" cy="46.1" r="2.8"/><circle fill="#141720" cx="13.5" cy="46.1" r="1.65"/>
  <circle fill="white" cx="14" cy="45" r=".7"/>
  <path fill="#49181c" opacity=".2" d="M8 51L21 49L12 53Z"/>
  </g>)}
  <path fill="#3a1516" opacity=".43" d="M44 57L49 48L48 56L56 57L50 60Z"/>
  {r('beard')>.68&&<path fill={hair} opacity=".63" d="M24 49L33 64L41 62H59L67 64L76 49L72 70Q50 96 28 70ZM37 66L50 74L63 66L50 64Z" fillRule="evenodd"/>}
- <path stroke="#502727" strokeWidth="1.8" fill="none" d={`M39 65Q50 ${smile} 61 65`}/>
+ {r('stache')>.64&&<path fill={hair} opacity=".78" d="M36 66Q43 59 50 62Q58 59 64 66L50 64Z"/>}
+ <path stroke="#502727"  strokeWidth="1.8" fill="none" d={`M39 65Q50 ${smile} 61 65`}/>
  </g></svg>
 }

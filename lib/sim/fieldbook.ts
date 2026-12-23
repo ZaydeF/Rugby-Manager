@@ -51,7 +51,7 @@ export function runPlay(m:GameMatch,next:()=>GameMatch){
   return ()=>{if(t.rugby===temp){t.rugby=r;t.tactics=old}};
  };
  const restore=apply(a,p),reset=apply(d,{...(cover&&cover!=='Base'?{defence:cover}:{}),...(db&&db.back!=='Base'?{backfield:db.back}:{})});
- const start=a.stats.score,from=m.events.length;
+ const start=a.stats.score,otherStart=d.stats.score,from=m.events.length;
  const row:Play=[side,Math.floor(m.minute),Math.floor(m.field),m.phase,1+(a.ballQuality??0),+(!!a.disrupted||!!a.transition),i,calls.indexOf(call),lanes.indexOf(a.rugby!.zone),0,0,0,0,0,0,formations.indexOf(shape)];
  m.trace.push(row);
  try{return next()}finally{
@@ -72,6 +72,15 @@ export function runPlay(m:GameMatch,next:()=>GameMatch){
    if(side!==m.possession||has('held_up')||has('return_kick')||has('turnover')||has('error')||has('strike_error'))row[11]|=F.end;
    if(row[2]>=78||has('try')||has('held_up')||(!(row[11]&F.end)&&row[14]>=78))row[11]|=F.entry;
    if(row[12]&&row[2]<22&&row[14]>=22)row[11]|=F.exit;
+   // An error can hand the opposition a scrum AND a penalty in this action.
+   // Give their kick its own possession, including when awaiting a live choice.
+   if(events.some(e=>e.kind==='scrum_penalty'&&e.side!==side)){
+    const other=1-side,at=100-row[2],end=Math.floor(other===m.possession?m.field:100-m.field)
+    row[11]=(row[11]&~F.penalty)|F.end
+    row[14]=row[2]
+    const flags=F.penalty|(other!==m.possession?F.end:0)|(at>=78||other===m.possession&&end>=78?F.entry:0)
+    m.trace.push([other,Math.floor(m.minute),at,0,1,0,3+band(at),0,3,0,0,flags,0,d.stats.score-otherStart,end,0])
+   }
   }
  }
 }

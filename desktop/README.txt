@@ -1,4 +1,4 @@
-RUGBY MANAGER | 14.0 Professional Edition
+RUGBY MANAGER | 14.1 The Living Player
 
 From a GitHub checkout on Windows: install Node.js 24 and double-click
 Play-Rugby-Manager.cmd in the project root. First launch downloads dependencies.

@@ -1,0 +1,321 @@
+.world-app .player-full-page.world-profile {
+  transform: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+  height: auto;
+  inset: auto;
+  box-shadow: none;
+}
+.world-app .player-full-page .profile-masthead {
+  background: linear-gradient(104deg, #172f51, #102135 61%, #142e41) !important;
+  padding: 12px 20px;
+  min-height: 118px;
+  border: 1px solid #304761;
+  border-radius: 9px 9px 0 0;
+  gap: 16px;
+}
+.player-full-page .profile-name h1 {
+  font-size: clamp(22px, 2.25vw, 36px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin: 2px 0;
+  color: #f4f8ff;
+}
+.player-full-page .profile-name p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+.player-full-page .profile-avatar {
+  height: 90px;
+  width: 82px;
+  background: linear-gradient(155deg, #37698a, #15273b);
+  border: 1px solid #4d728c;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.player-full-page .profile-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+.player-full-page .profile-clubs {
+  margin-top: 5px;
+}
+.world-app .player-full-page .profile-tabs {
+  background: #122236;
+  padding: 0 14px;
+  display: flex;
+  gap: clamp(10px, 1.6vw, 28px);
+  overflow-x: auto;
+  z-index: 3;
+  border-radius: 0 0 6px 6px;
+}
+.player-full-page .profile-tabs > button {
+  padding: 11px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.world-app .player-full-page .profile-fact-strip {
+  margin: 10px 4px;
+  padding: 0 0 9px;
+}
+.player-full-page .profile-fact-strip b {
+  font-size: 16px;
+}
+.world-app .player-full-page .profile-overview-grid {
+  padding: 10px 0;
+  gap: 16px;
+}
+.player-full-page .profile-tab-body {
+  padding: 12px 0;
+}
+.player-full-page .attribute-line {
+  padding-block: 5px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.player-full-page .attribute-line i {
+  color: #6de3c2;
+}
+.trail141,
+.life141 header,
+.trend141 header,
+.log141 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trail141 {
+  justify-content: start;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.trail141 span {
+  color: #91a6bf;
+  margin-left: auto;
+}
+.world-app .trail141 button,
+.life141 button,
+.trend141 button {
+  background: #1a3047;
+  border: 1px solid #34506b;
+  color: #daecff;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.life141 button,
+.trend141 button {
+  margin: 3px;
+}
+.world-app .trail141 button:hover,
+.life141 button:hover,
+.life141 button[aria-pressed="true"],
+.trend141 button:hover {
+  color: #82ead4;
+  background: #174044;
+  border-color: #487b78;
+}
+.life141 button:disabled {
+  opacity: 0.5;
+}
+.dna141 {
+  background: #102638;
+  color: #cadcea;
+  border-left: 3px solid #60d7bd;
+  font-size: 12.5px;
+  padding: 10px 13px;
+  line-height: 1.5;
+}
+.dna141 b,
+.life141 strong,
+.trend141 strong {
+  color: #77e1ce;
+}
+.dna141 span {
+  display: inline-block;
+  margin-left: 14px;
+  color: #a9c7dd;
+}
+.life141 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.life141 > section,
+.trend141 {
+  min-width: 0;
+  background: #101f30;
+  border: 1px solid #293d56;
+  border-radius: 8px;
+  padding: 16px;
+  color: #dae8fa;
+  font-size: 13px;
+}
+.life141 h2,
+.trend141 h2 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.life141 h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+.life141 p,
+.trend141 p {
+  margin: 12px 0;
+  color: #a9bfd8;
+  line-height: 1.55;
+}
+.life141 blockquote {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #182f48;
+  border-left: 2px solid #77e1ce;
+  line-height: 1.5;
+}
+.life141 small,
+.trend141 small {
+  display: block;
+  font-size: 11px;
+  color: #a7bfda;
+  padding-block: 3px;
+}
+.life141 header,
+.trend141 header {
+  font-size: 12px;
+  color: #bed0e4;
+}
+.life141 select,
+.trend141 select {
+  background: #0b192a;
+  color: #ebf4fe;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid #334f69;
+  border-radius: 5px;
+  text-transform: capitalize;
+}
+.rank141 {
+  display: grid;
+  grid-template-columns: 1.5fr 48px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+}
+.rank141,
+.log141 {
+  padding: 10px 0;
+  border-bottom: 1px solid #213650;
+}
+.rank141 meter {
+  width: 100%;
+  height: 12px;
+}
+.rank141 meter::-webkit-meter-bar {
+  background: #28415c;
+  border: 0;
+}
+.rank141 meter::-webkit-meter-optimum-value {
+  background: #66d9c1;
+}
+.trend141 {
+  margin-bottom: 12px;
+}
+.trend141 summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.trend141 svg {
+  display: block;
+  width: 100%;
+  height: 125px;
+}
+@media (max-width: 1050px) {
+  .life141 {
+    grid-template-columns: 1fr;
+  }
+  .trail141 span,
+  .trail141 span ~ button {
+    display: none;
+  }
+}
+.shade141 {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #07142555;
+}
+.menu141 {
+  display: grid;
+  gap: 3px;
+  position: absolute;
+  padding: 12px;
+  background: #112137;
+  box-shadow: 0 10px 30px #0008;
+  width: 218px;
+  border: 1px solid #385165;
+  border-radius: 9px;
+}
+.world-app .menu141 button {
+  text-align: left;
+  padding: 7px 10px;
+  background: #1e344e;
+  color: #e0eafa;
+  border: 0;
+}
+.world-app .menu141 button:hover {
+  color: #68e3c7;
+}
+.menu141 b {
+  padding: 6px;
+  font-size: 13px;
+}
+.circuit141 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: #152b40;
+  margin: 8px 0;
+  border-left: 3px solid #61ddbe;
+}
+.circuit141 div {
+  flex: 1;
+  min-width: 270px;
+}
+.circuit141 small {
+  display: block;
+  color: #bfccdc;
+  font-size: 12px;
+}
+.world-app .circuit141 button {
+  padding: 8px;
+  background: #103b40;
+  border: 1px solid #376c73;
+  color: #aaf8e2;
+  font-size: 12px;
+}
+.world-app
+  .player-full-page.world-profile
+  .professional-profile
+  .profile-masthead {
+  padding: 12px 18px;
+}
+.world-app .player-full-page.world-profile .profile-avatar {
+  border-radius: 9px;
+}
+.world-app .player-full-page .profile-avatar .academy-face {
+  width: 100%;
+  height: 100%;
+}
+.world-app .player-full-page .attribute-line {
+  min-height: 25px;
+  line-height: 1.2;
+  padding-block: 4px;
+}
