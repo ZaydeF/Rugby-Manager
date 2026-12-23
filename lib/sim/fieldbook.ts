@@ -8,7 +8,7 @@ export const calls=['Base plan','Clear','Carry tight','Play wide','Short side','
 export const formations=['Base','1-3-3-1','2-4-2','1-3-2-2'] as const;
 export const guards=['Base','Drift','Blitz','Protect edges','Aggressive line speed'] as const;
 export const bookSchema=z.object({
- formation:z.enum(formations),rules:z.array(z.enum(calls)).length(8),
+ fold:z.enum(["Hold","Wrap","Anchor"]).optional(),sequence:z.array(z.enum(calls)).length(3).optional(),formation:z.enum(formations),rules:z.array(z.enum(calls)).length(8),
  defence:z.enum(guards),goal:z.enum(guards),back:z.enum(['Base','Deep cover','Chase pressure','Balanced'])
 }).strict();
 export type Book=z.infer<typeof bookSchema>;
@@ -31,7 +31,7 @@ export function situation(m:GameMatch){
 export function runPlay(m:GameMatch,next:()=>GameMatch){
  if(!m.trace)return next();
  const side=m.possession,a=m.teams[side],d=m.teams[1-side],base=a.rugby!,guard=d.rugby!,book=base.book,db=guard.book;
- const i=situation(m),call=book?.rules[i]??'Base plan',shape=book?.formation??'Base';
+ const i=situation(m),rule=book?.rules[i]??'Base plan',call=rule==='Base plan'&&i>=3&&m.phase<3?book?.sequence?.[m.phase]??rule:rule,shape=book?.formation??'Base';
  const p:Partial<RugbyPlan>={};
  if(shape==='1-3-3-1')Object.assign(p,{carriers:'Balanced',ruck:'Balanced'});
  if(shape==='2-4-2')Object.assign(p,{carriers:'Loose forwards',ruck:'Heavy'});

@@ -1,3 +1,4 @@
+import {STRIKES,type Strike} from '../sim/rugby.ts';
 import {staffQuality} from '../club/staff.ts';
 import {z} from 'zod';
 import type {Season,Side} from '../sim/types.ts';
@@ -16,8 +17,17 @@ export function ensureWeekly(s:Season):Weekly{return s.weekly??={version:1,clubs
 export function validWeekly(s:Season){return !s.weekly||weeklySchema.safeParse(s.weekly).success&&Object.keys(s.weekly.clubs).length===catalog.teams.length&&Object.keys(s.weekly.clubs).every(id=>catalog.teams.some(t=>t.id===id));}
 export function setEmphasis(s:Season,focus:Emphasis){if(!EMPHASES.includes(focus))throw Error('Choose a weekly emphasis.');if(s.activeMatch)throw Error('Finish the current match before changing preparation.');ensureWeekly(s).clubs[s.teamId].emphasis=focus;}
 const focusDimension=(f:Emphasis)=>f==='Defence'||f==='Breakdown'?'defence':f==='Kicking / territory'?'kicking':f==='Set piece'?'setPiece':'attack';
-export function applyWeeklyMatch(s:Season,side:Side){const c=s.weekly?.clubs[side.id];if(!c)return;const f=c.familiarity;
- side.familiarity=Object.fromEntries(side.rugby!.plays.map(play=>[play,play==='cross'||play==='exit'?f.kicking:play==='power'?f.setPiece:f.attack]));
+// Weekly unit work and repeated rehearsal both matter. Freeze this at kickoff.
+export function strikeReadiness(s:Season,id=s.teamId){
+ const f=s.weekly?.clubs[id]?.familiarity
+ return Object.fromEntries((Object.keys(STRIKES) as Strike[]).map(play=>{
+  const unit=!f?65:play==='cross'||play==='exit'?f.kicking:play==='power'?f.setPiece:f.attack
+  const reps=s.rugbyPreparation?.familiarity[play]??50
+  return [play,id===s.teamId?(unit+reps)/2:unit]
+ })) as Record<Strike,number>
+}
+export function applyWeeklyMatch(s:Season,side:Side){side.familiarity=strikeReadiness(s,side.id);
+ const c=s.weekly?.clubs[side.id];if(!c)return;const f=c.familiarity;
  const trained=c.trained??'Balanced',focus=trained==='Defence'||trained==='Breakdown'?'Defence':trained==='Set piece'?'Set piece':'Balanced';
  side.preparation={focus,bonus:focus==='Balanced'?0:clamp((focus==='Defence'?f.defence:f.setPiece)-60,0,30)/50};
 }

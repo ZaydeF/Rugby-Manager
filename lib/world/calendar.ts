@@ -28,3 +28,23 @@ export function advanceDay(s:Season){
 export function nextCalendarEvent(s:Season){for(let n=0;n<90;n++){if(matchDue(s)||s.activeMatch||s.world!.announcement!==null||s.world!.representative?.xvAnnouncement!=null)return;const before=s.market?.threads.reduce((n,t)=>n+t.messages.length,0)??0,phase=s.world!.phase,stories=ensurePulse(s).stories.length;advanceDay(s);if((s.market?.threads.reduce((n,t)=>n+t.messages.length,0)??0)!==before||s.world!.phase!==phase&&phase!=='preseason'||ensurePulse(s).stories.slice(0,Math.max(0,ensurePulse(s).stories.length-stories)).some(x=>x.important))return;}}
 
 function dailyRecovery(s:Season){const date=s.world!.date!;const key=`recovery-${date}`;if(s.world!.processed.includes(key))return;s.world!.processed=s.world!.processed.filter(k=>!k.startsWith('recovery-'));s.world!.processed.push(key);const weekBoundary=Math.floor(Date.parse(date)/86400000)%7===0;readinessDay(s,date,weekBoundary);}
+
+// Use the calendar itself: no fictitious standings, skipped injuries or duplicated caps.
+// Call on a private copy; a cancelled holiday must not leave a half-advanced save.
+export async function toNPC(s:Season,progress:(date:string,round:number)=>Promise<boolean>){
+ const w=s.world!,year=s.year
+ if(w.primary!=='NPC'||s.activeMatch||!['preseason','SR','international','NPC'].includes(w.phase))throw Error('Choose an NPC career before the provincial season.')
+ const first=Math.min(...s.fixtures.filter(f=>[f.home,f.away].includes(s.teamId)).map(f=>Date.parse(f.date)))
+ if(!Number.isFinite(first))throw Error('No provincial fixtures scheduled.')
+ const target=new Date(first-7*86400000).toISOString().slice(0,10)
+ for(let day=0;day<=300;day++){
+  if(s.year!==year||w.phase==='offseason')throw Error('Could not locate NPC opening week.')
+  if(matchDue(s)||w.phase==='NPC'&&calendarDate(s)>=target){
+   if(!w.background.done)throw Error('Super Rugby has not finished.')
+   return true
+  }
+  if(day%5===0&&!await progress(calendarDate(s),w.background.round))return false
+  advanceDay(s)
+ }
+ throw Error('Calendar stopped before the NPC opening week.')
+}

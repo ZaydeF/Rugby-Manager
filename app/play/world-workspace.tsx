@@ -85,7 +85,7 @@ export function WorkspaceNavigation({s,tab,navigate}:NavigationProps) {
         <path d="M7 2h18c12 0 12 15 1 19l5 9h-9l-7-14h7c5 0 6-7 1-7H4z"/>
         <path d="M3 13h10L6 30H0zM13 21l4 9H9z" opacity=".72"/>
       </svg>
-      <strong>RUGBY<span>MANAGER</span></strong><b>14.1</b>
+      <strong>RUGBY<span>MANAGER</span></strong><b>14.2</b>
     </div>
     <button type="button" className="rm14-club" onClick={()=>navigate('Squad')} aria-label={'Open '+club+' squad'}>
       <ClubMark id={s.teamId}/>

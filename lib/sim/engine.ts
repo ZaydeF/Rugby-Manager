@@ -279,6 +279,14 @@ function resolveAction(m:GameMatch){
    if(trace[8]===0)effects.gain+=dp.defence==='Protect edges'?.15:dp.defence==='Blitz'?-.15:0;
    if(trace[8]===2)effects.gain+=dp.defence==='Drift'?.12:-.06;
   }
+  const fold=dp.book?.fold
+  if(m.phase>=1&&fold&&fold!=='Hold'){
+    const edge=trace[8]===1
+    const read=fold==='Wrap'?edge:!edge
+    effects.gain+=read?-.32:.36
+    effects.breaks+=read?-.003:.004
+    logTactic(d,read?'fold_matched':'fold_exposed')
+  }
   if(trace[15]){
    const fit=trace[15]===2?u.carrying-v.defence:trace[15]===3?u.handling-v.cover:u.packHandling-v.defence;
    const prep=(t.familiarity?.[rp.plays[0]]??65)-65;
