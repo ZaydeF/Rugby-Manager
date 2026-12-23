@@ -1,3 +1,4 @@
+import {enableRegions} from '../world/pyramid144.ts';
 import {templates,modelPlan} from '../sim/models143.ts';
 import {setResponsibility} from '../club/staff.ts';
 import {EMPHASES} from '../product/emphases.ts';
@@ -18,6 +19,7 @@ export const IDENTITIES=['Adaptive','Territory & pressure','Power game','High te
 export const PRESEASONS=['Balanced','Conditioning'] as const;
 export const DUTIES=['playingPlans','training','preparation','fitness','scouting','renewals'] as const
 export const setupSchema=z.object({
+ regional:z.enum(["Off","Small","Standard","Large"]).optional(),
  model:z.enum(["Squeeze","Stretch","Territory"]).optional(),
  duties:z.array(z.enum(DUTIES)).max(6).optional(),
  weekly:z.enum(EMPHASES).optional(),
@@ -27,7 +29,7 @@ export const setupSchema=z.object({
 export type Setup=z.infer<typeof setupSchema>;
 export const careerSchema=z.object({version:z.literal(1),setup:setupSchema,started:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),legacy:z.boolean(),reputation:z.number().min(0).max(100),processed:z.array(z.string().max(100)).max(10000),focuses:z.array(z.object({position:z.string().max(40),status:z.enum(['active','complete','cancelled']),candidates:z.array(z.string()).max(3)})).max(8)});
 export type CareerIdentity=z.infer<typeof careerSchema>;
-export function defaults(teamId='1',seed=1):Setup{return {version:1,name:'My rugby career',manager:{firstName:'New',lastName:'Manager',nationality:'New Zealand',playing:'Community player',profession:'Coaching'},mode:'Standard',year:2027,seed,teamId,expectation:'Standard',identity:'Adaptive',preseason:'Balanced',assistantSelection:true,assistantSubs:true,captain:'',vice:'',meeting:'Improve every week'};}
+export function defaults(teamId='1',seed=1):Setup{return {version:1,name:'My rugby career',regional:'Standard',manager:{firstName:'New',lastName:'Manager',nationality:'New Zealand',playing:'Community player',profession:'Coaching'},mode:'Standard',year:2027,seed,teamId,expectation:'Standard',identity:'Adaptive',preseason:'Balanced',assistantSelection:true,assistantSubs:true,captain:'',vice:'',meeting:'Improve every week'};}
 export function validIdentity(s:Season){if(!s.careerIdentity)return true;return careerSchema.safeParse(s.careerIdentity).success&&catalog.teams.some(t=>t.id===s.careerIdentity!.setup.teamId)&&s.careerIdentity.focuses.every(f=>Object.keys(POSITIONS).includes(f.position)&&f.candidates.every(id=>!!s.management?.players[id]));}
 export const POSITIONS:Record<string,number>={prop:2,hooker:1,lock:2,loose_forward:3,scrum_half:1,fly_half:1,center:2,outside_back:3};
 export function clubAnalysis(s:Season,club=s.teamId){const ids=new Set(ownIds(s,club)),all=worldPlayers(s),squad=all.filter(p=>ids.has(p.id)),ability=(id:string)=>s.management!.players[id].ability;
@@ -48,6 +50,7 @@ export function installSetup(s:Season,value:Setup){const v=setupSchema.parse(val
  const c:CareerIdentity={version:1,setup:{...v,captain,vice},started:dateOf(s),legacy:false,reputation:35+BACKGROUNDS.indexOf(v.manager.playing)*10,processed:[],focuses:a.needs.map(g=>({position:g.position,status:'active',candidates:[]}))};s.careerIdentity=c;
  const p=ensurePulse(s);p.captain=captain;p.vice=vice;const o=objective(s);o.target=Math.max(1,Math.min(catalog.teams.filter(t=>t.competition===s.world!.primary).length,o.predicted+(v.expectation==='Ambitious'?-1:v.expectation==='Cautious'?2:1)));
  o.youth=Math.round(o.youth*(v.expectation==='Ambitious'?1.2:v.expectation==='Cautious'?.8:1));
+ if(v.regional&&v.regional!=="Off")enableRegions(s,v.regional)
  if(v.weekly)setEmphasis(s,v.weekly)
  for(const duty of new Set(v.duties))setResponsibility(s,duty,true)
  if(v.penalties)s.penaltyMode=v.penalties

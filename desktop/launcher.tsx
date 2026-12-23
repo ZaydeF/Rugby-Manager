@@ -136,7 +136,7 @@ function Library({ settings }: { settings: () => void }) {
     <main className="lobby14" style={kitStyle(chosen?.team ?? "1")}>
       <header>
         <div>
-          <i>R</i> RUGBY MANAGER <b>14.3</b>
+          <i>R</i> RUGBY MANAGER <b>14.4.1</b>
         </div>
         <button onClick={settings}>
           <Settings2 size={17} /> Settings
@@ -365,7 +365,7 @@ function Library({ settings }: { settings: () => void }) {
         </section>
       </div>
       <footer>
-        <span>RUGBY MANAGER / 14.3</span>
+        <span>RUGBY MANAGER / 14.4.1</span>
         <span>{busy ? "Working…" : "Local saves  ·  Autosave enabled"}</span>
       </footer>
     </main>
@@ -391,7 +391,7 @@ function Display({
   }, []);
   return (
     <dialog className="modal14" ref={ref} onCancel={close}>
-      <small>RUGBY MANAGER / 14.3</small>
+      <small>RUGBY MANAGER / 14.4.1</small>
       <h2>Display & controls</h2>
       <label>
         Interface size

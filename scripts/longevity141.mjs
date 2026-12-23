@@ -1,4 +1,5 @@
 // Accelerated competition rounds, without daily calendar effects. Same starting state per policy.
+import {enableRegions} from '../lib/world/pyramid144.ts'
 import assert from "node:assert/strict";
 import { newWorld, advanceWorld, quickSim } from "../lib/world/engine.ts";
 import { projected } from "../lib/world/catalog.ts";
@@ -8,6 +9,7 @@ import { validSave } from "../lib/sim/validation.ts";
 const [team = "1", policy = "retain", years = "5", seed = "173"] =
   process.argv.slice(2);
 const s = newWorld(team, +seed);
+if (process.argv.includes("--regions")) enableRegions(s,'Standard')
 if (process.argv.includes("--legacy-expiry")) {
   for (const c of Object.values(s.management.players))
     c.contractEnd = s.year + 2;
@@ -66,6 +68,13 @@ for (let y = 0; y < +years; y++) {
   row.elite = active.filter(
     (id) => s.management.players[id].ability >= 85,
   ).length;
+  if(s.world.regional){
+    const ids=Object.keys(s.world.regional.history)
+    row.regionalBytes=JSON.stringify(s.world.regional).length
+    row.localContracts=Object.keys(s.management.players).filter(id=>id.startsWith('local-')&&s.management.players[id].clubId).length
+    row.localCount=Object.keys(s.world.regional.locals).length
+    row.regionalApps=ids.reduce((n,id)=>n+(s.world.regional.history[id].find(r=>r.year===year)?.apps??0),0)
+  }
   row.size = Buffer.byteLength(JSON.stringify(s));
   console.log(JSON.stringify(row));
   assert(row.played > 0 && validSave(s, {}));

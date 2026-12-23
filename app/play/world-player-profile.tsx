@@ -1,4 +1,5 @@
 "use client";
+import {ClubHistory} from "./product/regions144";
 import {
   Programme,
   Medical,
@@ -360,10 +361,11 @@ export default function WorldPlayerProfile({
             </div>
             {!history.length && (
               <p className="profile-data-note">
-                No career appearances recorded yet.
+                No senior or representative appearances recorded yet.
               </p>
             )}
           </section>
+          <ClubHistory s={s} id={id} />
           <Milestones11 s={s} id={id} />
           {skill.milestones.length > 0 && (
             <section className="panel">

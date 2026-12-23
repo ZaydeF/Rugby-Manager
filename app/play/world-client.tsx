@@ -21,6 +21,7 @@ import {newWorld,advanceWorld,start,pick} from '@/lib/world/engine';
 import {Lead,Network,Battle,Workload,Follow,Switch13} from './product/return13';
 import Instructions13 from './product/instructions13';
 import Stats13 from './product/stats13';
+import {Regions} from './product/regions144';
 import {Pathfinder} from './product/pathfinder143';
 import Market13 from './product/market13';
 import {Calendar,Representative,History,PlanningTabs,PastMatch} from './product/archive';
@@ -141,7 +142,7 @@ export default function WorldClient({local=false}:{local?:boolean}={}){
  {tab==='Squad'&&<><SquadTable s={s} onPlayer={setProfile}/><details className="panel"><summary>Squad planning & playing plans</summary><SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab(w!.primary==='SR'?'NPC Watch':'Development')}/><PlayingPlans s={s} data={data!} mutate={mutate}/></details></>}
  {tab==='Plans'&&<PlanningTabs squad={<SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab('Development')}/>} individual={<PlayingPlans s={s} data={data!} mutate={mutate}/>}/>}
  {tab==='Dynamics'&&<SquadDynamics s={s} mutate={mutate} onPlayer={setProfile}/>}
- {tab==='Recruitment'&&<Switch13 key={tab} labels={['Player search', 'Market intelligence','Without a registration']}><RecruitmentWorkspace s={s} data={data!} mutate={mutate} onPlayer={setProfile} onInbox={()=>setTab('RecruitInbox')}/><Market13 s={s} onPlayer={setProfile} onClub={openClub}/><Pathfinder s={s} open={setProfile} mutate={mutate}/></Switch13>}
+ {tab==='Recruitment'&&<Switch13 key={tab} labels={['Player search', 'Market intelligence','Without a registration','Regional rugby']}><RecruitmentWorkspace s={s} data={data!} mutate={mutate} onPlayer={setProfile} onInbox={()=>setTab('RecruitInbox')}/><Market13 s={s} onPlayer={setProfile} onClub={openClub}/><Pathfinder s={s} open={setProfile} mutate={mutate}/><Regions s={s} open={setProfile} mutate={mutate}/></Switch13>}
  {tab==='Contracts'&&<><ProvincialContracts s={s} mutate={mutate} onPlayer={setProfile}/><ManagementConsole key={tab} remembered={{page:'squad'}} onWorldPlayer={setProfile} s={s} data={data!} mutate={mutate} onInbox={()=>setTab('RecruitInbox')} onDevelopment={()=>setTab('Development')} onClub={openClub}/></>}
  {tab==='Scouting'&&<ScoutingCentre s={s} data={data!} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='RecruitInbox'&&<ManagerInbox memory={inboxMemory.current} onContinue={next} scope="market" s={s} data={data!} mutate={mutate} navigate={t=>setTab(({manager:'Manager',management:'Recruitment',development:'Development',tactics:'Tactics',coaching:'Projects',staff:'Staff',representative:'All Blacks',preparation:'Preparation',scouting:'Scouting',dynamics:'Dynamics'} as Record<string,string>)[t]??'Recruitment')} onReport={m=>{setReport(m);setTab('Schedule')}} onPlayer={setProfile}/>}

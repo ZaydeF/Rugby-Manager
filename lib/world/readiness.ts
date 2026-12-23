@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {Season} from '../sim/types.ts';
 
-export type MatchLevel = 'NPC' | 'SR' | 'Test' | 'Tour' | 'XV' | 'U21';
+export type MatchLevel = 'NPC' | 'SR' | 'Test' | 'Tour' | 'XV' | 'U21' | 'Club';
 export type FitnessPlan = 'Balanced' | 'Conditioning' | 'Managed minutes' | 'Recovery';
 export type ReadinessRecord = {
   updated: string;
@@ -17,13 +17,13 @@ export const readinessSchema=z.record(z.object({
   updated:z.string().regex(/^\d{4}-\d{2}-\d{2}$/), injuryDays:n.max(10000),
   returnDays:n.max(10000), returnMinutes:n.max(100000), returning:z.boolean(),
   plan:z.enum(['Balanced','Conditioning','Managed minutes','Recovery']),
-  matches:z.array(z.object({id:z.string().min(1).max(200),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),minutes:n.max(120),level:z.enum(['NPC','SR','Test','Tour','XV','U21'])})).max(24),
+  matches:z.array(z.object({id:z.string().min(1).max(200),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),minutes:n.max(120),level:z.enum(['NPC','SR','Test','Tour','XV','U21','Club'])})).max(24),
 }));
 const clamp=(n:number,min=0,max=100)=>Math.max(min,Math.min(max,n));
 const DAY=86400000;
 export const READINESS_RULES={
   benchmark:{NPC:64,SR:74,Test:84},
-  exposure:{NPC:.85,SR:1,Test:1.1,Tour:1,XV:1,U21:.55},
+  exposure:{NPC:.85,SR:1,Test:1.1,Tour:1,XV:1,U21:.55,Club:.38},
   conditionWeight:.15,sharpnessWeight:.11,rehabPerDay:.28,maxRehabPenalty:24,
 } as const;
 
