@@ -1,0 +1,10 @@
+{
+  "name": "rugby-manager",
+  "productName": "Rugby Manager",
+  "description": "Rugby Manager • Local career",
+  "author": "Rugby Manager",
+  "private": true,
+  "version": "14.0.0",
+  "main": "main.mjs",
+  "type": "module"
+}

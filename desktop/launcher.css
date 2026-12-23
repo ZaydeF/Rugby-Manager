@@ -1,0 +1,388 @@
+.lobby14,
+.modal14 {
+  font:
+    14px/1.45 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #eef6fc;
+  letter-spacing: 0.005em;
+}
+.lobby14 {
+  height: calc(100dvh / var(--zoom14, 1));
+  min-height: 520px;
+  overflow: auto;
+  background: radial-gradient(ellipse at 25% 30%, #132a42, #080f1b 66%);
+  display: grid;
+  grid-template-rows: auto minmax(390px, 1fr) auto;
+  padding: 0 5vw;
+}
+.lobby14 > header,
+.lobby14 > footer,
+.line14,
+.modal14 footer,
+.modal14 label,
+.new14,
+.slotTools14 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lobby14 > header {
+  height: clamp(65px, 11vh, 108px);
+}
+.lobby14 > header div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+.lobby14 > header i {
+  background: #82ecd2;
+  color: #0a2031;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  transform: skew(-9deg);
+  font: 900 italic 24px Arial;
+}
+.lobby14 > header b,
+.line14 b {
+  border: 1px solid #3c5265;
+  color: #9eead6;
+  font:
+    700 12px "Segoe UI",
+    sans-serif;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.lobby14 > footer {
+  height: 9vh;
+  color: #859cb4;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.locker14 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(355px, 32%, 510px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #273c51;
+  box-shadow: 0 22px 60px #03091177;
+}
+.hero14 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0d2540;
+  display: flex;
+  align-items: center;
+}
+.art14,
+.hero14:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.hero14:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #04142df7, #07192ebf 36%, #071a3033 78%),
+    linear-gradient(transparent 62%, #020f20a8);
+}
+.focus14 {
+  padding: 6%;
+  max-width: 88%;
+}
+.focus14 small,
+.modal14 small {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #8bf4d4;
+}
+.focus14 small span {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  vertical-align: middle;
+  background: currentColor;
+  margin-right: 9px;
+}
+.lobby14 h1 {
+  color: white;
+  font:
+    900 clamp(42px, 5.2vw, 96px)/1.01 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.056em;
+  margin: 19px 0;
+}
+.focus14 em {
+  font-style: normal;
+  color: #88efcf;
+}
+.focus14 p {
+  font-size: clamp(15px, 1.25vw, 21px);
+  color: #d8e7f2;
+  margin: 0 0 34px;
+  white-space: pre-wrap;
+}
+.focus14 p span {
+  color: #85ceb8;
+  margin: 0 6px;
+}
+.lobby14 button,
+.modal14 button,
+.world-app button.library14 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #17283a;
+  border: 1px solid #30445b;
+  border-radius: 7px;
+  color: #e1edf7;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lobby14 button:hover,
+.modal14 button:hover,
+.world-app button.library14:hover {
+  background: #25425a;
+  color: white;
+}
+.lobby14 button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.lobby14 button svg {
+  width: 17px;
+  height: 17px;
+}
+.lobby14 .accent14,
+.modal14 .accent14 {
+  background: #8aefd2;
+  color: #072022;
+  border: 0;
+  padding: 15px 23px;
+  gap: 32px;
+  font-size: 15px;
+}
+.lobby14 .accent14:hover,
+.modal14 .accent14:hover {
+  background: #b8ffe9;
+  color: #0a212c;
+}
+.shelf14 {
+  background: #101c2b;
+  padding: clamp(18px, 2vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.shelf14 h2,
+.modal14 h2 {
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.list14 {
+  overflow: auto;
+  flex: 1;
+  min-height: 85px;
+  scrollbar-width: thin;
+}
+.lobby14 .slot14 {
+  width: 100%;
+  justify-content: flex-start;
+  background: none;
+  border: 1px solid #2c4056;
+  padding: 15px 12px;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 9px;
+}
+.lobby14 .slot14[aria-pressed="true"] {
+  border-color: #65d3bb;
+  background: #162f38;
+}
+.slot14 i {
+  font-style: normal;
+  background: var(--kit);
+  border-top: 4px solid var(--kit-trim);
+  color: var(--kit-ink);
+  min-width: 42px;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+  font-size: 12px;
+  font-weight: 800;
+}
+.slot14 > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+.slot14 strong,
+.slot14 span span,
+.slot14 small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slot14 strong {
+  font-size: 15px;
+  color: white;
+}
+.slot14 small,
+.list14 p,
+.modal14 p {
+  color: #a4b6ca;
+  font-weight: 400;
+  font-size: 12px;
+}
+.list14 article {
+  padding: 15px 0;
+  border-bottom: 1px solid #293d50;
+}
+.list14 p,
+.modal14 p {
+  margin: 8px 0 14px;
+}
+.blank14 {
+  padding: 24px 10px;
+  text-align: center;
+  color: #83e6ca;
+  background: #142538;
+  border: 1px dashed #41566a;
+  border-radius: 10px;
+}
+.blank14 svg {
+  margin: 0 auto 12px;
+}
+.blank14 h3 {
+  color: white;
+  font-size: 16px;
+}
+.new14 {
+  border-top: 1px solid #304155;
+  padding-top: 16px;
+}
+.new14 button {
+  flex: 1;
+  padding: 11px 4px;
+}
+.slotTools14 {
+  gap: 5px;
+}
+.slotTools14 button {
+  border: 0;
+  background: none;
+  font-size: 12px;
+  padding: 5px 0;
+  color: #acbfd3;
+}
+.lobby14 [role="alert"],
+.error14 {
+  color: #ffb6a0;
+}
+.error14 {
+  position: fixed;
+  bottom: 16px;
+  right: 20px;
+  background: #1d2839;
+  padding: 10px;
+}
+.world-app button.library14 {
+  width: calc(100% - 18px);
+  margin: 4px 9px;
+  flex: none;
+  padding: 7px 2px;
+  font-size: 12px;
+}
+.modal14 {
+  margin: auto;
+  border: 1px solid #36465d;
+  border-radius: 14px;
+  background: #101e2e;
+  padding: 26px;
+  width: min(410px, 92vw);
+}
+.modal14::backdrop {
+  background: #010813bb;
+  backdrop-filter: blur(5px);
+}
+.modal14 label {
+  margin: 14px 0;
+  font-size: 13px;
+}
+.modal14 :is(input:not([type="checkbox"]), select) {
+  background: #182a3e;
+  border: 1px solid #3b5165;
+  border-radius: 5px;
+  padding: 7px;
+  color: white;
+  max-width: 64%;
+}
+.modal14 input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #86eacc;
+}
+.modal14 footer {
+  border-top: 1px solid #314154;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.compact14 .world-app main table :is(td, th) {
+  padding-block: 4px !important;
+}
+.still14 * {
+  transition: none !important;
+  animation-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[style*="--zoom14"] .world-app {
+  height: calc(100dvh / var(--zoom14)) !important;
+  min-height: 0;
+}
+@media (max-width: 820px) {
+  .lobby14 {
+    padding: 0 3vw;
+    grid-template-rows: auto auto auto;
+  }
+  .locker14 {
+    grid-template-columns: 1fr;
+  }
+  .list14 {
+    max-height: 320px;
+  }
+  .focus14 p {
+    margin-bottom: 14px;
+  }
+  .lobby14 h1 {
+    font-size: 36px;
+  }
+  .lobby14 > header div {
+    font-size: 14px;
+  }
+  .lobby14 > footer {
+    font-size: 10px;
+  }
+}

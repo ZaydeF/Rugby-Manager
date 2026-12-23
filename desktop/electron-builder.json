@@ -1,0 +1,29 @@
+{
+  "appId": "nz.rugbymanager.desktop",
+  "productName": "Rugby Manager",
+  "directories": {
+    "app": "desktop/electron",
+    "output": "out/windows",
+    "buildResources": "out/icons"
+  },
+  "files": ["main.mjs", "settings.mjs", "preload.cjs", "package.json"],
+  "asar": true,
+  "npmRebuild": false,
+  "extraResources": [
+    {"from": "local-game", "to": "local-game", "filter": ["**/*", "!*.cmd"]},
+    {"from": "out/icons/icon.png", "to": "icon.png"}
+  ],
+  "win": {
+    "target": "nsis",
+    "icon": "icon.ico",
+    "artifactName": "Rugby-Manager-Setup-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "createDesktopShortcut": "always",
+    "createStartMenuShortcut": true,
+    "shortcutName": "Rugby Manager",
+    "deleteAppDataOnUninstall": false
+  }
+}

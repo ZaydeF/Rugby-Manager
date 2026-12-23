@@ -1,29 +1,17 @@
-RUGBY MANAGER | 13.0 The Return Fixture
-Requires Node.js 24 on a computer. No npm install required in this folder.
-Windows: double-click Play-Windows.cmd. Or open a terminal in this folder
-on Windows, macOS or Linux and enter: node play.mjs
-Open http://127.0.0.1:4173/play in a browser. Keep the terminal running.
-Choose Career & save options > Save & verify before stopping with Ctrl+C.
+RUGBY MANAGER | 14.0 Professional Edition
 
-One local save slot plus up to two earlier versions live in the
-RugbyManagerSaves folder under your user home directory. These files are
-independent of the hosted game. Export a backup before changing careers.
-Use the game's Import backup option with an exported career JSON file.
+From a GitHub checkout on Windows: install Node.js 24 and double-click
+Play-Rugby-Manager.cmd in the project root. First launch downloads dependencies.
+F11 toggles fullscreen. Ctrl+, opens desktop settings. To make a Windows x64
+installer, close the game, then run npm run desktop:win in the project root.
+Run the setup file under out/windows. The installed app uses its own port.
 
-If port 4173 is occupied, stop the previous version using Ctrl+C in its
-terminal before opening this version. Refresh the browser with Ctrl+Shift+R.
+Browser build (this folder): with Node.js 24, double-click Play-Windows.cmd
+or run node play.mjs. Open the displayed address and leave the terminal open.
+If 4173 is occupied, stop the old browser server with Ctrl+C first.
 
-Go to Tactics > Intelligence. Open Playbook before your first match.
-Choose a zone, assign a call, then Save playbook. Confirm a result to
-populate the reports. Previous versions did not track phase data.
-Academy > Academy intake: assess prospects, select two and choose a playing pathway.
-Offers can be declined. Check the reserve list before committing.
-Tactics > Live match > Bench: schedule replacements and monitor their minutes.
-
-13.0 | Today > Compare & select > Plan a finish > Confirm & track.
-Track an existing selection or delegate the 23. A personal promise is separate:
-respond under Talk to player or in Dressing room. After confirming the result,
-open Today > Journal & settings. Mute the briefing here at any time.
-Competition > Around the league > Rival watch: follow a club.
-Recruitment > Market intelligence: assess openings and past negotiations.
-Competition > Statistics > Compare: compare workloads, form and output.
+Saves live in RugbyManagerSaves in your home directory. A 13.0 local career
+appears automatically when run as the same user. Export a backup before
+upgrading. Copy creates a separate career. Recover restores an earlier save
+into a new slot. Import a JSON backup for careers saved elsewhere.
+Ctrl+S saves and verifies; Save & exit returns to Careers. Use Ctrl+K to search.

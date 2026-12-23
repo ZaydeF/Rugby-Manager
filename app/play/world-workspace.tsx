@@ -1,6 +1,8 @@
 'use client';
-import {DEPARTMENTS,department} from '@/lib/product/navigation';
-import {LayoutDashboard,Users,ClipboardList,GitBranch,CalendarDays,Trophy,ChartNoAxesCombined,Globe,Mail,Building2,HeartPulse,ChevronRight,Activity,ArrowUpRight,Shield,Goal} from 'lucide-react';
+import './product/shell14.css';
+import {useEffect,useRef} from 'react';
+import {department} from '@/lib/product/navigation';
+import {LayoutDashboard,Users,ClipboardList,GitBranch,CalendarDays,Trophy,Globe,Mail,Building2,HeartPulse,ChevronRight,Activity,ArrowUpRight,Shield,Goal,Radio,ScanSearch,ChartColumn,UserRoundCog} from 'lucide-react';
 import type {Season} from '@/lib/sim/types';
 import {catalog,availability,registration,worldPlayers} from '@/lib/world/catalog';
 import {calendarDate,matchDue} from '@/lib/world/calendar';
@@ -11,24 +13,92 @@ import {kitStyle} from './team-kit';
 
 const name=(id:string)=>catalog.teams.find(t=>t.id===id)?.name??'Club';
 export function ClubMark({id,large=false}:{id:string;large?:boolean}){const t=catalog.teams.find(t=>t.id===id);return <span className={`club-mark ${large?'large':''}`} style={kitStyle(id)} aria-hidden="true"><Shield/><b>{t?.abbr?.slice(0,3)??name(id).slice(0,3).toUpperCase()}</b></span>;}
-const groups=[
- ['Departments',['Home','Squad','Tactics','Coaching','Recruitment','Development','Table','Club']],
- ['Shortcuts',['Inbox','Manager','Selection','Intelligence','Fitness','Staff','Depth','Legacy','All Blacks']]
+const groups = [
+  ['Manager', ['Home', 'Inbox', 'Schedule']],
+  ['First team', ['Squad', 'Selection', 'Tactics', 'Coaching', 'Fitness']],
+  ['Operations', ['Recruitment', 'Development', 'Depth', 'Staff', 'Club', 'Legacy']],
+  ['Rugby world', ['Table', 'Stats', 'All Blacks']],
 ] as const;
-const routes:Record<string,[string,typeof Mail]>={
- Home:['Overview',LayoutDashboard],Inbox:['Inbox',Mail],Schedule:['Calendar',CalendarDays],Manager:['Manager',Shield],
- Squad:['Squad',Users],Selection:['Team sheet',ClipboardList],Tactics:['Tactics',Goal],Intelligence:['Intelligence',ChartNoAxesCombined],Fitness:['Medical',HeartPulse],
- Coaching:['Training',Activity],Staff:['Staff',Users],Recruitment:['Recruitment',Globe],Development:['Academy',GitBranch],
- Depth:['Succession',ChartNoAxesCombined],Legacy:['Dynasty',Trophy],Table:['Competition',Trophy],Stats:['Statistics',Activity],
- Club:['Club',Building2],'All Blacks':['International',Globe]
+
+type RailRoute = typeof groups[number][1][number] | 'Match';
+const routes: Record<RailRoute, [string, typeof Mail]> = {
+  Home: ['Overview', LayoutDashboard], Inbox: ['Inbox', Mail], Schedule: ['Calendar', CalendarDays],
+  Squad: ['Squad', Users], Selection: ['Team sheet', ClipboardList], Tactics: ['Tactics', Goal],
+  Coaching: ['Training', Activity], Fitness: ['Medical', HeartPulse], Staff: ['Staff', UserRoundCog],
+  Recruitment: ['Recruitment', ScanSearch], Development: ['Academy', GitBranch], Club: ['Club', Building2],
+  Table: ['Competition', Trophy], Stats: ['Statistics', ChartColumn], 'All Blacks': ['International', Globe],
+  Depth: ['Succession', GitBranch], Legacy: ['Dynasty', Trophy],
+  Match: ['Match centre', Radio],
 };
-export function WorkspaceNavigation({s,tab,navigate}:{s:Season;tab:string;navigate:(tab:string)=>void}){
- const active=groups.some(([,tabs])=>tabs.some(t=>t===tab))?tab:department(tab).route;
- return <><div className="workspace-wordmark"><span>R</span><div>RUGBY MANAGER<small>RETURN FIXTURE  /  13.0</small></div></div>
- <div className="workspace-club"><ClubMark id={s.teamId}/><div><strong>{name(s.teamId)}</strong><small>{s.world!.primary==='SR'?'Super Rugby Pacific':'NPC'}</small></div></div>
- <nav className="product-primary-nav" aria-label="Career departments">{groups.map(([group,tabs])=><div key={group}><small>{group}</small>{tabs.map(t=>{
- const [label,Icon]=routes[t];return <button key={t} aria-current={active===t?'page':undefined} onClick={()=>navigate(t)}><Icon size={15}/>{label}</button>
- })}</div>)}</nav></>;
+
+type NavigationProps = {s:Season; tab:string; navigate:(tab:string)=>void};
+const dateFormat = new Intl.DateTimeFormat('en-NZ', {
+  weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'
+});
+
+// Optional drop-in replacement for the first div inside .world-top.
+export function WorkspaceTitle({s,tab,navigate,title}:NavigationProps & {title?:string}) {
+  const section = department(tab);
+  const label = section.pages.find(([route])=>route===tab)?.[1];
+  const date = calendarDate(s);
+  return <div className="rm14-title">
+    <div className="eyebrow">
+      {section.route===tab ? <span>{section.name}</span> :
+        <button type="button" onClick={()=>navigate(section.route)}>{section.name}</button>}
+      <ChevronRight size={11} aria-hidden="true"/>
+      <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
+    </div>
+    <h1>{title ?? label ?? tab}</h1>
+  </div>;
+}
+
+export function WorkspaceNavigation({s,tab,navigate}:NavigationProps) {
+  const rail = useRef<HTMLElement>(null);
+  const match = !!s.activeMatch;
+  const active = tab==='Match' && match ? tab :
+    groups.some(([,pages])=>pages.some(page=>page===tab)) ? tab : department(tab).route;
+  const club = name(s.teamId);
+  useEffect(()=>{
+    const root = rail.current;
+    const current = root?.querySelector('button[aria-current="page"]');
+    if (!root || !current) return;
+    const frame = root.getBoundingClientRect(), row = current.getBoundingClientRect();
+    // Scroll only the navigation, never the career page behind it.
+    if (row.top < frame.top) root.scrollTop += row.top-frame.top;
+    if (row.bottom > frame.bottom) root.scrollTop += row.bottom-frame.bottom;
+    if (row.left < frame.left) root.scrollLeft += row.left-frame.left;
+    if (row.right > frame.right) root.scrollLeft += row.right-frame.right;
+  },[active,match]);
+
+  function link(id:RailRoute) {
+    const [label,Icon] = routes[id];
+    return <button type="button" key={id} data-route={id}
+      aria-current={active===id?'page':undefined} onClick={()=>navigate(id)}>
+      <Icon size={16} strokeWidth={1.8} aria-hidden="true"/><span>{label}</span>
+      {id==='Match' && <b>{s.activeMatch?.finished?'FT':'Live'}</b>}
+    </button>;
+  }
+
+  return <>
+    <div className="rm14-brand">
+      <svg viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
+        <path d="M7 2h18c12 0 12 15 1 19l5 9h-9l-7-14h7c5 0 6-7 1-7H4z"/>
+        <path d="M3 13h10L6 30H0zM13 21l4 9H9z" opacity=".72"/>
+      </svg>
+      <strong>RUGBY<span>MANAGER</span></strong><b>14.0</b>
+    </div>
+    <button type="button" className="rm14-club" onClick={()=>navigate('Squad')} aria-label={'Open '+club+' squad'}>
+      <ClubMark id={s.teamId}/>
+      <span><strong>{club}</strong><small>{s.world!.primary==='SR'?'Super Rugby':'NPC'} · {s.year}</small></span>
+    </button>
+    <nav ref={rail} className="product-primary-nav rm14-rail" aria-label="Career departments">
+      {groups.map(([group,pages])=><div key={group}>
+        <small>{group}</small>
+        {pages.map(link)}
+        {group==='First team' && match && link('Match')}
+      </div>)}
+    </nav>
+  </>;
 }
 export function ManagerDesk({s,navigate,onPlayer,onClub}:{s:Season;navigate:(tab:string)=>void;onPlayer:(id:string)=>void;onClub:(id:string)=>void}){
   const pulse=ensurePulse(s),board=boardReport(s),date=calendarDate(s),due=matchDue(s),all=worldPlayers(s),ids=all.filter(p=>registration(s,p.id,s.world!.primary)?.teamId===s.teamId).map(p=>p.id),ready=ids.filter(id=>playerReadiness(s,id).ready&&availability(s,id)==='AVAILABLE'),injured=ids.filter(id=>s.condition[id].injuryWeeks>0),unsharp=ids.filter(id=>s.condition[id].sharpness<70&&!s.condition[id].injuryWeeks),next=s.fixtures.filter(f=>!f.result&&[f.home,f.away].includes(s.teamId)).sort((a,b)=>a.date.localeCompare(b.date))[0],last=pulse.matches.filter(m=>[m.home,m.away].includes(s.teamId)).at(-1),stories=pulse.stories.filter(x=>x.clubs.includes(s.teamId)||x.important).slice(0,5),dilemmas=selectionDilemmas(s).slice(0,3);
