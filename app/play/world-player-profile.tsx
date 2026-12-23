@@ -323,7 +323,7 @@ export default function WorldPlayerProfile({
       {tab === "Career" && (
         <div className="profile-tab-body">
           <Files s={s} id={id} open={onPlayer} />
-          <section className="panel">
+          {(history.length>0 || !(s.world!.regional?.heart?.some(h=>h.players[id])||s.world!.regional?.history[id]?.length)) && <section className="panel">
             <div className="section-heading">
               <h2>Career record</h2>
               <span>Matches recorded in this save</span>
@@ -364,7 +364,7 @@ export default function WorldPlayerProfile({
                 No senior or representative appearances recorded yet.
               </p>
             )}
-          </section>
+          </section>}
           <ClubHistory s={s} id={id} />
           <Milestones11 s={s} id={id} />
           {skill.milestones.length > 0 && (

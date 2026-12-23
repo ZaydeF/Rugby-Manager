@@ -282,7 +282,10 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  startServer()
+  startServer().catch(e=>{
+    if(e.code==="EADDRINUSE"&&!process.env.RUGBY_PORT)return startServer({port:0})
+    throw e
+  })
     .then(({ url, dir }) =>
       console.log(
         "Play at " +

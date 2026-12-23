@@ -2,7 +2,8 @@
 import {useState,useMemo} from 'react'
 import {positionLabel} from '@/lib/product/display'
 import {downloadCareer} from '@/lib/sim/save'
-import {currentLine,districts,enableRegions,followLocal,regionalPool,requestFile,type Line,type Pyramid} from '@/lib/world/pyramid144'
+import {unions} from "@/lib/world/cups144"
+import {currentLine,evidence,districts,enableRegions,followLocal,regionalPool,requestFile,type Line,type Pyramid} from '@/lib/world/pyramid144'
 import {worldPlayers,worldAge} from '@/lib/world/catalog'
 import type {Season} from '@/lib/sim/types'
 import './regions144.css'
@@ -26,9 +27,12 @@ export function Regions(props:Props){
 
 export function ClubHistory({s,id}:{s:Season;id:string}){
  const history=s.world!.regional?.history[id]
- if(!history?.length)return null
- return <section className="history144"><h3>Regional club record</h3>
- {[...history].reverse().map(r=><div key={r.year}><b>{r.year} · {r.region}</b><span>{r.apps} games · {r.minutes} min · {r.tries} tries · {average(r)} avg</span></div>)}</section>
+ const reps=s.world!.regional?.heart?.filter(h=>h.players[id])??[]
+ return <>{reps.length>0&&<section className="history144"><h3>Heartland Championship</h3>{[...reps].reverse().map(h=>{
+  const r=h.players[id]
+  return <div key={h.year}><b>{h.year} · {unions[r.team]}</b><span>{r.apps} games · {r.minutes} min · {r.tries} tries · {r.points} points · {(r.ratings/r.apps/10).toFixed(2)} avg</span></div>
+ })}</section>}{!!history?.length&&<section className="history144"><h3>Regional club record</h3>
+ {[...history].reverse().map(r=><div key={r.year}><b>{r.year} · {r.region}</b><span>{r.apps} games · {r.minutes} min · {r.tries} tries · {average(r)} avg</span></div>)}</section>}</>
 }
 
 function Board({s,mutate,open}:Props){
@@ -53,7 +57,7 @@ function Board({s,mutate,open}:Props){
  const rows=pool.filter(p=>(scope==='All players'||(scope==='Watching'?p.watched:scope==='Discoveries'?p.publicFile:p.referred))&&
  (region==='All districts'||p.region===region)&&(pos==='All positions'||p.position===pos)&&(!youth||p.age<23)&&p.name.toLowerCase().includes(q.toLowerCase().trim()))
  .sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name))
- const p=rows.find(x=>x.id===id)??rows[0],line=p?.line,ready=(line?.apps??0)>=3
+ const p=rows.find(x=>x.id===id)??rows[0],line=p?.line,ready=!!p&&evidence(db,p.id)>=3
  const games=Math.max(0,db.through-4)
  const reset=()=>{area('All districts');role('All positions');age(false);search('');select('')}
  return <section className="regional144">
@@ -80,8 +84,8 @@ function Board({s,mutate,open}:Props){
  <button disabled={!p.watched&&(db.following.length>=30||!p.local&&!!s.management?.players[p.id].clubId)} onClick={()=>mutate(n=>followLocal(n,p.id))}>{p.watched?'★ Watching · remove':'+ Watch player'} ({db.following.length}/30)</button>
  <hr/><b>{p.injured?'Injured · '+p.injured+' weeks':!line?'Awaiting an appearance':!ready?'Limited evidence':line.minutes>=300?'Established sample':'Early evidence'}</b>
  {line&&<p>{line.minutes} minutes · {line.tries} tries<br/>{(line.tackles*80/line.minutes).toFixed(1)} tackles and {Math.round(line.metres*80/line.minutes)} metres per 80 minutes.</p>}
- {p.local?<><p>Refer after three appearances to open a full player file. Rivals can approach him too. This uses one of your three referrals.</p>
- <button className="primary" disabled={!!s.activeMatch||!ready||db.reports.length>=3} onClick={()=>mutate(n=>requestFile(n,p.id))}>{!ready?'Needs '+(3-(line?.apps??0))+' more games':db.reports.length<3?'Refer to recruitment →':'No referrals left'}</button></>:<button className="primary" onClick={()=>open(p.id)}>Open player file →</button>}
+ {p.local?<><p>Refer after three club or Heartland appearances to open a full player file. Rivals can approach him too. This uses one of your three referrals.</p>
+ <button className="primary" disabled={!!s.activeMatch||!ready||db.reports.length>=3} onClick={()=>mutate(n=>requestFile(n,p.id))}>{!ready?'Needs '+(3-evidence(db,p.id))+' more games':db.reports.length<3?'Refer to recruitment →':'No referrals left'}</button></>:<button className="primary" onClick={()=>open(p.id)}>Open player file →</button>}
  <ClubHistory s={s} id={p.id}/></>}
  <p>Club rounds run during Super Rugby rounds 5–14. Form ranking tempers small samples with two average games. Ratings reflect club rugby only.</p></aside>
  </div></section>

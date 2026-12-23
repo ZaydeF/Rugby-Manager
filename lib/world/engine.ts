@@ -1,4 +1,5 @@
 import {addPlayer} from './register144.ts'
+import {heartRound} from './heartland144.ts'
 import {provincialTargets,regionalRound,regionalRollover,regionalNames,rememberRegions} from './pyramid144.ts'
 import {rehearse,fillVacancies} from './architect142.ts';
 import {medicalEntry,reviewFiles} from './careers141.ts';
@@ -91,14 +92,15 @@ function record(s:Season,c:CompetitionState,f:Fixture,m:GameMatch){if(f.result)r
  captureMatch(s,f,c.competition,m);noteMatch(s,f,m);
  if([f.home,f.away].includes(s.teamId))news(s,f.id,`${m.teams[0].name} ${m.teams[0].stats.score}–${m.teams[1].stats.score} ${m.teams[1].name}`,'Match report available in Schedule.');}
 function recover(s:Season,weeks=1){readinessWeeks(s,weeks);}
-export function advanceCompetition(s:Season,c:CompetitionState){const userFixture=c.competition===s.world!.primary?c.fixtures.find(f=>f.round===c.round&&(f.home===s.teamId||f.away===s.teamId)):undefined;if(userFixture)assistantProgramme(s);if(c.competition===s.world!.primary)recordTraining(s,projected(s));ensureDepth(s);for(const f of c.fixtures.filter(f=>f.round===c.round&&!f.result)){const active=s.activeMatch?.id===f.id?s.activeMatch:null;if(active&&!active.finished)throw Error('Finish the live match first.');record(s,c,f,active??instantResult(prepare(s,f,c.competition)));}roundAwards(s,c.competition,c.round);roundup(s,c.competition,c.round);runWorldYouth(s,c);if(c.competition==='SR'&&s.world!.regional){
- const due=c.round===14&&s.world!.regional.through<14
+export function advanceCompetition(s:Season,c:CompetitionState){const userFixture=c.competition===s.world!.primary?c.fixtures.find(f=>f.round===c.round&&(f.home===s.teamId||f.away===s.teamId)):undefined;if(userFixture)assistantProgramme(s);if(c.competition===s.world!.primary)recordTraining(s,projected(s));ensureDepth(s);for(const f of c.fixtures.filter(f=>f.round===c.round&&!f.result)){const active=s.activeMatch?.id===f.id?s.activeMatch:null;if(active&&!active.finished)throw Error('Finish the live match first.');record(s,c,f,active??instantResult(prepare(s,f,c.competition)));}roundAwards(s,c.competition,c.round);roundup(s,c.competition,c.round);runWorldYouth(s,c);if(s.world!.regional){
+ const cupDone=heartRound(s,c)
+ const due=c.competition==='SR'&&c.round===14&&s.world!.regional.through<14
  regionalRound(s,c)
- if(due){
+ if(due||cupDone){
   s.activeMatch=null;s.activeFixtureId=null
   const data=projected(s,'NPC'),buyers=new Set<string>(),players=new Set<string>()
-  for(const {id,buyer} of provincialTargets(s)){
-   if(buyers.size===4)break
+  for(const {id,buyer} of provincialTargets(s,cupDone)){
+   if(buyers.size===(cupDone?2:4))break
    if(buyers.has(buyer)||players.has(id))continue
    const terms=suggestedTerms(s,data,id,buyer)
    try{startOffer(s,data,id,terms,buyer)}

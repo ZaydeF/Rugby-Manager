@@ -1,4 +1,4 @@
-RUGBY MANAGER | 14.4.1 The Player Pyramid
+RUGBY MANAGER | 14.4.2 Heartland Championship
 
 From a GitHub checkout on Windows: install Node.js 24 and double-click
 Play-Rugby-Manager.cmd in the project root. First launch downloads dependencies.
@@ -8,7 +8,7 @@ Run the setup file under out/windows. The installed app uses its own port.
 
 Browser build (this folder): with Node.js 24, double-click Play-Windows.cmd
 or run node play.mjs. Open the displayed address and leave the terminal open.
-If 4173 is occupied, stop the old browser server with Ctrl+C first.
+If 4173 is occupied, the browser launcher chooses another free port.
 
 Saves live in RugbyManagerSaves in your home directory. A 13.0 local career
 appears automatically when run as the same user. Export a backup before

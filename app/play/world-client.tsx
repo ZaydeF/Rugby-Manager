@@ -21,6 +21,7 @@ import {newWorld,advanceWorld,start,pick} from '@/lib/world/engine';
 import {Lead,Network,Battle,Workload,Follow,Switch13} from './product/return13';
 import Instructions13 from './product/instructions13';
 import Stats13 from './product/stats13';
+import {Heartland} from './product/heartland144';
 import {Regions} from './product/regions144';
 import {Pathfinder} from './product/pathfinder143';
 import Market13 from './product/market13';
@@ -142,7 +143,7 @@ export default function WorldClient({local=false}:{local?:boolean}={}){
  {tab==='Squad'&&<><SquadTable s={s} onPlayer={setProfile}/><details className="panel"><summary>Squad planning & playing plans</summary><SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab(w!.primary==='SR'?'NPC Watch':'Development')}/><PlayingPlans s={s} data={data!} mutate={mutate}/></details></>}
  {tab==='Plans'&&<PlanningTabs squad={<SquadPlanning s={s} mutate={mutate} onPlayer={setProfile} onContracts={()=>setTab('Contracts')} onSelection={()=>setTab('Selection')} onDevelopment={()=>setTab('Development')}/>} individual={<PlayingPlans s={s} data={data!} mutate={mutate}/>}/>}
  {tab==='Dynamics'&&<SquadDynamics s={s} mutate={mutate} onPlayer={setProfile}/>}
- {tab==='Recruitment'&&<Switch13 key={tab} labels={['Player search', 'Market intelligence','Without a registration','Regional rugby']}><RecruitmentWorkspace s={s} data={data!} mutate={mutate} onPlayer={setProfile} onInbox={()=>setTab('RecruitInbox')}/><Market13 s={s} onPlayer={setProfile} onClub={openClub}/><Pathfinder s={s} open={setProfile} mutate={mutate}/><Regions s={s} open={setProfile} mutate={mutate}/></Switch13>}
+ {tab==='Recruitment'&&<Switch13 key={tab} labels={['Player search', 'Market intelligence','Without a registration','Regional rugby','Heartland']}><RecruitmentWorkspace s={s} data={data!} mutate={mutate} onPlayer={setProfile} onInbox={()=>setTab('RecruitInbox')}/><Market13 s={s} onPlayer={setProfile} onClub={openClub}/><Pathfinder s={s} open={setProfile} mutate={mutate}/><Regions s={s} open={setProfile} mutate={mutate}/><Heartland s={s} open={setProfile} mutate={mutate}/></Switch13>}
  {tab==='Contracts'&&<><ProvincialContracts s={s} mutate={mutate} onPlayer={setProfile}/><ManagementConsole key={tab} remembered={{page:'squad'}} onWorldPlayer={setProfile} s={s} data={data!} mutate={mutate} onInbox={()=>setTab('RecruitInbox')} onDevelopment={()=>setTab('Development')} onClub={openClub}/></>}
  {tab==='Scouting'&&<ScoutingCentre s={s} data={data!} mutate={mutate} onPlayer={setProfile}/>}
  {tab==='RecruitInbox'&&<ManagerInbox memory={inboxMemory.current} onContinue={next} scope="market" s={s} data={data!} mutate={mutate} navigate={t=>setTab(({manager:'Manager',management:'Recruitment',development:'Development',tactics:'Tactics',coaching:'Projects',staff:'Staff',representative:'All Blacks',preparation:'Preparation',scouting:'Scouting',dynamics:'Dynamics'} as Record<string,string>)[t]??'Recruitment')} onReport={m=>{setReport(m);setTab('Schedule')}} onPlayer={setProfile}/>}
@@ -158,7 +159,7 @@ export default function WorldClient({local=false}:{local?:boolean}={}){
  {tab==='Match'&&(s.activeMatch?<MatchdayLive s={s} mutate={mutate} onPlayer={setProfile} onTactics={()=>setTab('Tactics')} onFinish={()=>{void next();setTab('Home')}}/>:<p>No active match. Open Selection or Schedule.</p>)}
  {tab==='Schedule'&&<><div hidden={!!report}><Calendar s={s} open={openClub} report={setReport} play={()=>setTab(s.activeMatch?'Match':'Selection')}/></div>{report&&<PastMatch s={s} m={report} onPlayer={setProfile} onClub={openClub} back={()=>setReport(null)}/>}</>}
  {tab==='World'&&<Switch13 key={tab} labels={['Rival watch', 'League directory']}><Network s={s} mutate={mutate} go={setTab} open={setProfile}/><League s={s} mutate={mutate} open={setProfile} go={setTab}/></Switch13>}
- {tab==='Table'&&<League11 s={s} open={openClub}/>}
+ {tab==='Table'&&<Switch13 labels={["League table","Heartland"]}><League11 s={s} open={openClub}/><Heartland s={s} open={setProfile} mutate={mutate}/></Switch13>}
  {tab==='Stats'&&<Stats13 s={s} onPlayer={setProfile} onClub={openClub}/>}
  {['NPC Watch','Development'].includes(tab)&&<WorldPathway s={s} mutate={mutate} onPlayer={setProfile} onNavigate={setTab}/>}
  {tab==='Progress'&&<DevelopmentReports s={s} onPlayer={setProfile} onPlan={()=>setTab('Plans')}/>}

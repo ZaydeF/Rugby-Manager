@@ -42,6 +42,11 @@ for (let y = 0; y < +years; y++) {
       approveRenewals(s);
     }
     advanceWorld(s);
+    const cup=s.world.regional?.heart?.at(-1)
+    if(cup?.year===year&&cup.through===10&&!row.heartland){
+      assert.ok(validSave(s,{}))
+      row.heartland={games:cup.games.length,players:Object.keys(cup.players).length,picks:cup.picks.length,tries:cup.games.reduce((a,g)=>a+g.a.tries+g.b.tries,0)}
+    }
   }
   row.completed = s.market.threads.filter(
     (t) =>

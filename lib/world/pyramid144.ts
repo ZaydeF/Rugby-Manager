@@ -1,4 +1,5 @@
 import {POSITION_TARGET,MANAGEMENT} from '../management/config.ts'
+import {cups,validCup,unions} from './cups144.ts'
 import {z} from 'zod'
 import type {Season} from '../sim/types.ts'
 import type {CompetitionState,WorldPlayer} from './types.ts'
@@ -11,7 +12,7 @@ import {active,bulletin} from '../market/state.ts'
 
 export const districts=[
  'Auckland','Bay of Plenty','Canterbury','Counties Manukau','Hawke’s Bay','Manawatū','North Harbour','Northland','Otago','Southland','Taranaki','Tasman','Waikato','Wellington',
- 'Buller','East Coast','Horowhenua-Kāpiti','King Country','Mid Canterbury','North Otago','Poverty Bay','South Canterbury','Thames Valley','Wairarapa Bush','Whanganui','West Coast'
+ ...unions
 ] as const
 const positions=['prop','hooker','lock','loose_forward','scrum_half','fly_half','center','outside_back'] as const
 const slots=[0,1,2,3,4,5,6,7,0,3,7,2,6,0,7,3,1,4,5,2]
@@ -24,10 +25,10 @@ const form=z.object({
 })
 const local=z.object({
  name:id,position:z.enum(positions),born:count,region:district,skill:count.max(95),ceiling:count.max(99),
- injured:count.max(6),joined:count
+ cover:z.boolean().optional(),injured:count.max(6),joined:count
 })
 const schema=z.object({
- version:z.literal(1),size:z.enum(['Small','Standard','Large']),year:count,through:count.max(14),sequence:count,
+ heart:z.array(cups).max(100).optional(),version:z.literal(1),size:z.enum(['Small','Standard','Large']),year:count,through:count.max(14),sequence:count,
  locals:z.record(id,local),regions:z.record(id,district),history:z.record(id,z.array(form).max(100)),
  following:z.array(id).max(30),reports:z.array(id).max(3),breakouts:z.array(id).max(12)
 })
@@ -46,8 +47,10 @@ export function validPyramid(s:Season,known:Set<string>){
   if(ids.has(key)||!/^local-\d+-\d+$/.test(key)||p.skill>p.ceiling||p.joined>db.year||db.year-p.born<18||db.year-p.born>40)return false
   ids.add(key)
  }
- if(Object.keys(db.locals).length>quota[db.size]*districts.length||Object.keys(db.regions).some(k=>!known.has(k)))return false
+ if(Object.values(db.locals).filter(p=>!p.cover).length>quota[db.size]*districts.length||Object.keys(db.locals).length>2000||Object.keys(db.regions).some(k=>!known.has(k)))return false
  for(const list of [db.following,db.reports,db.breakouts])if(new Set(list).size!==list.length||list.some(k=>!ids.has(k)))return false
+ const seasons=db.heart??[]
+ if(seasons.some((h,i)=>h.year>s.year||(i>0&&h.year<=seasons[i-1].year)||!validCup(h,h.year===s.year?ids:new Set(Object.keys(h.players)),s.seed)))return false
  return Object.entries(db.history).every(([key,rows])=>ids.has(key)&&rows.every((r,i)=>
   r.year<=s.year&&r.year>=s.world!.originYear&&(!i||rows[i-1].year<r.year)&&r.minutes<=80*r.apps&&r.ratings<=100*r.apps))
 }
@@ -60,7 +63,7 @@ function stock(s:Season,db:Pyramid){
  for(const region of districts){
   const existing=Object.values(db.locals).filter(x=>x.region===region)
   const vacancies=Array.from({length:quota[db.size]},(_,i)=>positions[slots[i%slots.length]])
-  for(const p of existing){const i=vacancies.indexOf(p.position);if(i>=0)vacancies.splice(i,1)}
+  for(const p of existing.filter(p=>!p.cover)){const i=vacancies.indexOf(p.position);if(i>=0)vacancies.splice(i,1)}
   for(const position of vacancies){
    const key='local-'+s.year+'-'+(++db.sequence),r=(salt:string)=>roll(s.seed,key+salt)
    const age=18+Math.floor(r('age')*(existing.length?6:14))
@@ -107,7 +110,7 @@ export function regionalRollover(s:Season){
    db.following=db.following.filter(x=>x!==key)
    continue
   }
-  const gameTime=row?.year===s.year-1?row.minutes:0
+  const gameTime=(row?.year===s.year-1?row.minutes:0)+(db.heart?.at(-1)?.year===s.year-1?db.heart.at(-1)!.players[key]?.minutes??0:0)
   const growth=age<=24&&gameTime>=240?Math.floor(1+2*r):age>=30?-Math.floor(3*r):0
   p.skill=clamp(p.skill+growth,30,p.ceiling)
   p.injured=0
@@ -139,7 +142,7 @@ export function regionalPool(s:Season){
 
 // Move a compact local record into the normal contract market, preserving the
 // exact ID and the separate regional ledger. No contract or ability bonus.
-function discover(s:Season,key:string){
+export function discover(s:Season,key:string){
  const w=s.world!,db=w.regional!,p=db.locals[key]
  if(!p||Object.hasOwn(w.players,key))throw Error('This player is already on the senior register.')
  const template=catalog.players.find(x=>x.position===p.position&&x.ca<70)!
@@ -156,8 +159,8 @@ function discover(s:Season,key:string){
  addPlayer(s,player)
  const c=s.management!.players[key]
  c.salary=0;c.contractEnd=s.year
- const condition=s.condition[key],line=currentLine(db,key)
- condition.sharpness=Math.min(78,40+(line?.apps??0)*4)
+ const condition=s.condition[key]
+ condition.sharpness=Math.min(78,40+evidence(db,key)*4)
  if(p.injured){
   condition.injuryWeeks=p.injured;condition.injuryName='Club rugby injury'
   recordLayoff(s,key)
@@ -173,9 +176,13 @@ export function followLocal(s:Season,key:string){
  if(db.following.length>=30||(!db.breakouts.includes(key)&&!db.reports.includes(key)&&!regionalPool(s).some(x=>x.id===key)))throw Error('Check the player and your 30 watch places.')
  db.following.push(key)
 }
+export function evidence(db:Pyramid,key:string){
+ const h=db.heart?.at(-1)
+ return (currentLine(db,key)?.apps??0)+(h?.year===db.year?h.players[key]?.apps??0:0)
+}
 export function requestFile(s:Season,key:string){
  const db=s.world!.regional!
- if(s.activeMatch||!db.locals[key]||db.reports.length>=3||(currentLine(db,key)?.apps??0)<3)
+ if(s.activeMatch||!db.locals[key]||db.reports.length>=3||evidence(db,key)<3)
   throw Error('A regional referral needs three appearances and a free assessment place.')
  discover(s,key)
  db.reports.push(key)
@@ -248,12 +255,13 @@ export function regionalRound(s:Season,c:CompetitionState){
 
 // Invite bids for proven club performers ahead of the provincial season.
 // The normal market owns negotiations, rival bids and completion checks.
-export function provincialTargets(s:Season){
+export function provincialTargets(s:Season,heart=false){
  const db=s.world!.regional!,w=s.world!,m=s.management!
  const targets:{id:string;buyer:string;score:number}[]=[]
  const positions=new Map(worldPlayers(s).map(p=>[p.id,p.position]))
+ const line=(id:string)=>heart?db.heart?.at(-1)?.players[id]:currentLine(db,id)
  const candidates=unplaced(s).filter(p=>{
-  const row=currentLine(db,p.id)
+  const row=line(p.id)
   return row&&row.minutes>=240&&row.ratings/row.apps>=69&&m.players[p.id].ability>=54&&
    !s.condition[p.id].injuryWeeks&&!s.market?.retirementNotices[p.id]&&
    s.market?.windowMoves?.[p.id]!==s.year
@@ -262,11 +270,11 @@ export function provincialTargets(s:Season){
   const squad=w.memberships.filter(r=>r.teamId===team.id&&r.active)
   if(squad.length>=MANAGEMENT.maxSquad)continue
   for(const p of candidates){
-   const row=currentLine(db,p.id)!
+   const row=line(p.id)!
    const depth=squad.filter(x=>positions.get(x.playerId)===p.position&&m.players[x.playerId].ability>=58).length
    const deficit=POSITION_TARGET[p.position]-depth
    if(deficit<=0)continue
-   const home=row.region===districts[Number(team.id.slice(4))-1]
+   const home=regionFor(s,p)===districts[Number(team.id.slice(4))-1]
    const score=deficit*2+(home?6:0)+row.ratings/row.apps+(worldAge(s,p)!<24?3:0)
    targets.push({id:p.id,buyer:team.id,score})
   }
